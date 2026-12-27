@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="125dp"
+    android:height="25dp"
+    android:viewportWidth="125"
+    android:viewportHeight="25">
+    <!-- Top Grid Line & Ticks (5 Cells) -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.5"
+        android:pathData="M0,1 H125 M0,1 V7 M25,1 V7 M50,1 V7 M75,1 V7 M100,1 V7 M125,1 V7" />
+</vector>

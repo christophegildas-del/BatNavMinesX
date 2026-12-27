@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">BatNavMinesX</string>
+    <string name="title_home">Jeu</string>
+    <string name="title_dashboard">Paramètres</string>
+    <string name="title_notifications">Scores</string>
+
+    <!-- Game Board Buttons -->
+    <string name="btn_discovery">📡 Découverte</string>
+    <string name="btn_detect_mine">💣 Mine ?</string>
+    <string name="btn_detect_mine_on">💣 Mine ON</string>
+    <string name="btn_replay">🔄 Rejouer (%1$d)</string>
+    <string name="btn_next_player">➡️ Suivant</string>
+    <string name="btn_reset">⚓ Relancer</string>
+    <string name="btn_show_map">👁️ Voir carte</string>
+    <string name="btn_hide_map">👁️ Masquer</string>
+
+    <!-- Settings Categories & Tabs -->
+    <string name="tab_mode">🎮 Mode &amp; Joueurs</string>
+    <string name="tab_grid">📐 Grille</string>
+    <string name="tab_fleet">🚢 Flotte</string>
+    <string name="tab_score">🏆 Barème</string>
+
+    <!-- Settings Forms -->
+    <string name="category_game_mode">🎮 Mode de jeu &amp; Joueurs</string>
+    <string name="mode_solo">1 Joueur (Solo)</string>
+    <string name="mode_pass">2 Joueurs (Passe &amp; Joue)</string>
+    <string name="mode_bluetooth">2 Téléphones (Bluetooth)</string>
+    <string name="status_disconnected">Statut : ⚪ Déconnecté</string>
+    <string name="bt_host">Hôte (Joueur 1)</string>
+    <string name="bt_join">Rejoindre (Joueur 2)</string>
+    <string name="player_1_name">Nom du Joueur 1</string>
+    <string name="player_2_name">Nom du Joueur 2</string>
+    <string name="trial_mode">Mode Essai (afficher carte)</string>
+    <string name="silent_mode">Mode Silencieux (sans bruitages)</string>
+    <string name="radar_mode">Mode Radar (découverte auto)</string>
+
+    <string name="category_grid">📐 Grille &amp; Déroulement</string>
+    <string name="grid_dimensions">Largeur x Hauteur grille</string>
+    <string name="num_mines">Mines</string>
+    <string name="initial_reserve">Réserve initiale de coups</string>
+    <string name="max_duration">Durée max par joueur (s, 0=illimité)</string>
+
+    <string name="category_fleet">🚢 Flotte &amp; Barème des Bateaux</string>
+    <string name="ship_5_desc">Porte-avions (5 cases)</string>
+    <string name="ship_4_desc">Croiseur (4 cases)</string>
+    <string name="ship_3_desc">Sous-marin (3 cases)</string>
+    <string name="ship_2_desc">Torpilleur (2 cases)</string>
+    <string name="ship_5_cases">5 cases</string>
+    <string name="ship_4_cases">4 cases</string>
+    <string name="ship_3_cases">3 cases</string>
+    <string name="ship_2_cases">2 cases</string>
+    <string name="ship_qty">Qté :</string>
+    <string name="ship_pts">Pts :</string>
+    <string name="pts_suffix">pts</string>
+
+    <string name="category_score">🏆 Barème des Points &amp; Règles</string>
+    <string name="score_water">Coup dans l\'eau</string>
+    <string name="score_hit">Bateau touché</string>
+    <string name="score_mine">Mine déclenchée</string>
+    <string name="score_mine_detected">Mine détectée (+5 pts)</string>
+    <string name="score_mine_detect_failed">Échec détection mine</string>
+    <string name="score_discovery">Bouton Découverte</string>
+    <string name="replay_on_sunk">Rejouer gratuitement si bateau coulé</string>
+
+    <string name="btn_save_config">Enregistrer et relancer</string>
+    <string name="btn_reset_config">Valeurs par défaut</string>
+
+    <!-- Help & Online Links -->
+    <string name="help_online_url">https://drive.google.com/</string>
+</resources>

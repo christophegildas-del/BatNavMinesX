@@ -1,0 +1,891 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Tab Navigation Bar with top margin & insets -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tab_layout_settings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@color/bg_surface"
+        app:tabIndicatorColor="#38BDF8"
+        app:tabSelectedTextColor="#38BDF8"
+        app:tabTextColor="@color/text_secondary"
+        app:tabMode="fixed" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Tab 1 Container: Grille & Déroulement -->
+            <LinearLayout
+                android:id="@+id/container_tab_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_dialog_options"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:layout_marginBottom="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_grid"
+                        android:textColor="#0284C7"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <!-- Grid Dimensions -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/grid_dimensions"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/et_grid_width"
+                            android:layout_width="50dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=" x "
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/et_grid_height"
+                            android:layout_width="50dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center" />
+                    </LinearLayout>
+
+                    <!-- Reserve -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/initial_reserve"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/et_reserve"
+                            android:layout_width="90dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center" />
+                    </LinearLayout>
+
+                    <!-- Max Duration -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/max_duration"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/et_max_duration"
+                            android:layout_width="90dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center" />
+                    </LinearLayout>
+
+                    <!-- Radar Mode -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/radar_mode"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <CheckBox
+                            android:id="@+id/cb_radar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <!-- Blind Mode -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Mode Aveugle (sans chiffres)"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <CheckBox
+                            android:id="@+id/cb_blind"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Dashboard Console Buttons Frame -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_dialog_buttons_frame"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="6dp"
+                    android:layout_marginBottom="16dp">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_reset_tab_1"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:background="@drawable/bg_btn_marine_cancel"
+                        android:gravity="center"
+                        android:text="@string/btn_reset_config"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_save_tab_1"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:background="@drawable/bg_btn_marine_action"
+                        android:gravity="center"
+                        android:text="@string/btn_save_config"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- Tab 2 Container: Flotte & Barème des Bateaux -->
+            <LinearLayout
+                android:id="@+id/container_tab_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_dialog_options"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:layout_marginBottom="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_fleet"
+                        android:textColor="#0284C7"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <!-- Ship 5: Porte-avions -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="12dp">
+
+                        <FrameLayout
+                            android:layout_width="110dp"
+                            android:layout_height="25dp">
+                            <ImageView
+                                android:layout_width="110dp"
+                                android:layout_height="25dp"
+                                android:scaleType="fitXY"
+                                android:src="@drawable/grid_outline_5" />
+                            <ImageView
+                                android:layout_width="110dp"
+                                android:layout_height="25dp"
+                                android:scaleType="fitXY"
+                                android:src="@drawable/porte_avions"
+                                android:contentDescription="@string/ship_5_desc" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ship_qty"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_ship_5"
+                            android:layout_width="45dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/ship_pts"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_score_sunk_5"
+                            android:layout_width="50dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Ship 4: Croiseur -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="10dp">
+
+                        <FrameLayout
+                            android:layout_width="90dp"
+                            android:layout_height="25dp">
+                            <ImageView
+                                android:layout_width="90dp"
+                                android:layout_height="25dp"
+                                android:scaleType="fitXY"
+                                android:src="@drawable/grid_outline_4" />
+                            <ImageView
+                                android:layout_width="90dp"
+                                android:layout_height="25dp"
+                                android:scaleType="fitXY"
+                                android:src="@drawable/croiseur"
+                                android:contentDescription="@string/ship_4_desc" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ship_qty"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_ship_4"
+                            android:layout_width="45dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/ship_pts"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_score_sunk_4"
+                            android:layout_width="50dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Ship 3: Sous-marin -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="10dp">
+
+                        <FrameLayout
+                            android:layout_width="70dp"
+                            android:layout_height="25dp">
+                            <ImageView
+                                android:layout_width="70dp"
+                                android:layout_height="25dp"
+                                android:scaleType="fitXY"
+                                android:src="@drawable/grid_outline_3" />
+                            <ImageView
+                                android:layout_width="70dp"
+                                android:layout_height="25dp"
+                                android:scaleType="fitXY"
+                                android:src="@drawable/sous_marin"
+                                android:contentDescription="@string/ship_3_desc" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ship_qty"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_ship_3"
+                            android:layout_width="45dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/ship_pts"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_score_sunk_3"
+                            android:layout_width="50dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Ship 2: Torpilleur -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="10dp">
+
+                        <FrameLayout
+                            android:layout_width="50dp"
+                            android:layout_height="25dp">
+                            <ImageView
+                                android:layout_width="50dp"
+                                android:layout_height="25dp"
+                                android:scaleType="fitXY"
+                                android:src="@drawable/grid_outline_2" />
+                            <ImageView
+                                android:layout_width="50dp"
+                                android:layout_height="25dp"
+                                android:scaleType="fitXY"
+                                android:src="@drawable/torpilleur"
+                                android:contentDescription="@string/ship_2_desc" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ship_qty"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_ship_2"
+                            android:layout_width="45dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/ship_pts"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_score_sunk_2"
+                            android:layout_width="50dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Mines -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="12dp">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_marginEnd="8dp"
+                            android:src="@drawable/ic_mine"
+                            android:contentDescription="Mines" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/num_mines"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ship_qty"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_num_mines"
+                            android:layout_width="45dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/ship_pts"
+                            android:textColor="#000000"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/et_score_mine"
+                            android:layout_width="50dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Dashboard Console Buttons Frame -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_dialog_buttons_frame"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="6dp"
+                    android:layout_marginBottom="16dp">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_reset_tab_2"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:background="@drawable/bg_btn_marine_cancel"
+                        android:gravity="center"
+                        android:text="@string/btn_reset_config"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_save_tab_2"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:background="@drawable/bg_btn_marine_action"
+                        android:gravity="center"
+                        android:text="@string/btn_save_config"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- Tab 3 Container: Barème des Points & Règles -->
+            <LinearLayout
+                android:id="@+id/container_tab_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_dialog_options"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:layout_marginBottom="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_score"
+                        android:textColor="#0284C7"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <!-- Score Water -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/score_water"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/et_score_water"
+                            android:layout_width="65dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/pts_suffix"
+                            android:textColor="#475569"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Score Hit -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/score_hit"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/et_score_hit"
+                            android:layout_width="65dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/pts_suffix"
+                            android:textColor="#475569"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+
+
+                    <!-- Score Mine Detected -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/score_mine_detected"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/et_score_mine_detected"
+                            android:layout_width="65dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/pts_suffix"
+                            android:textColor="#475569"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Score Mine Detect Failed -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/score_mine_detect_failed"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/et_score_mine_detect_failed"
+                            android:layout_width="65dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/pts_suffix"
+                            android:textColor="#475569"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Score Discovery -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/score_discovery"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/et_score_discovery"
+                            android:layout_width="65dp"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberSigned"
+                            android:textColor="#000000"
+                            android:textColorHint="#475569"
+                            android:gravity="center" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/pts_suffix"
+                            android:textColor="#475569"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Replay Sunk -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/replay_on_sunk"
+                            android:textColor="#000000"
+                            android:textStyle="bold" />
+
+                        <CheckBox
+                            android:id="@+id/cb_replay_sunk"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Dashboard Console Buttons Frame -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_dialog_buttons_frame"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="6dp"
+                    android:layout_marginBottom="16dp">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_reset_tab_3"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:background="@drawable/bg_btn_marine_cancel"
+                        android:gravity="center"
+                        android:text="@string/btn_reset_config"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_save_tab_3"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:background="@drawable/bg_btn_marine_action"
+                        android:gravity="center"
+                        android:text="@string/btn_save_config"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog_options"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="📖 Aide Rapide &amp; Règles"
+        android:textColor="#0284C7"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginBottom="12dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="320dp"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🎯 OBJECTIF DU JEU\nDécouvrez l'emplacement de tous les navires ennemis cachés dans l'océan tout en évitant les mines sous-marines et en maximisant votre score !\n\n🚢 LA FLOTTE\n• Porte-avions (5 cases)\n• Croiseur (4 cases)\n• Sous-marin (3 cases)\n• Torpilleur (2 cases)\n\n⚔️ DÉROULEMENT DES TOURS\n• Touchez une case pour tirer. Si vous touchez un navire ou détectez une mine, vous rejouez immédiatement !\n• Utilisez la Réserve pour rejouer en cas de tir dans l'eau.\n\n📡 MODE RADAR\n• En mode Radar, la déduction navale est automatique : les cases aux angles diagonaux d'un navire touché sont dévoilées. Dès qu'un navire est orienté (2 tirs) ou coulé, ses bords sont révélés !\n\n🚩 MODE AVEUGLE\n• En mode Aveugle, les chiffres d'adjacence ne s'affichent pas. À la place, un drapeau jaune au piquet rouge flotte au vent sur chaque case d'eau découverte. Le bouton Découverte est masqué."
+            android:textColor="#000000"
+            android:textSize="14sp"
+            android:lineSpacingExtra="4dp" />
+    </ScrollView>
+
+    <!-- Console Frame avec bouton Fermer -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@drawable/bg_dialog_buttons_frame"
+        android:baselineAligned="false"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="6dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/quick_help_btn_close"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_btn_marine_action"
+            android:gravity="center"
+            android:text="Compris !"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>

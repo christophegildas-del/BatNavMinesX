@@ -1,0 +1,52 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 1. Sonar Target Reticle Rings -->
+    <path
+        android:strokeColor="#6038BDF8"
+        android:strokeWidth="1.5"
+        android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z M54,39 A15,15 0 1,0 54,69 A15,15 0 1,0 54,39 Z" />
+    <path
+        android:strokeColor="#8038BDF8"
+        android:strokeWidth="1.5"
+        android:pathData="M54,16L54,92 M16,54L92,54" />
+
+    <!-- 2. Battleship (Warship Top-Down Hull - White & Steel) -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:strokeColor="#94A3B8"
+        android:strokeWidth="1.5"
+        android:pathData="M24,48 C35,38 73,38 84,48 C78,56 30,56 24,48 Z" />
+    <!-- Battleship Deck & Bridge -->
+    <path
+        android:fillColor="#64748B"
+        android:pathData="M38,44h32v8h-32z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M48,42h12v4h-12z" />
+    <!-- Gun Turrets -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M32,46 A3,3 0 1,0 32,50 A3,3 0 1,0 32,46 Z M76,46 A3,3 0 1,0 76,50 A3,3 0 1,0 76,46 Z" />
+
+    <!-- 3. Spiked Naval Mine (Démineur - Spikes & Spiked Globe Body) -->
+    <!-- Mine Spikes -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M66,66 L78,66 M66,66 L54,66 M66,66 L66,54 M66,66 L66,78 M66,66 L74,74 M66,66 L58,58 M66,66 L74,58 M66,66 L58,74" />
+    <!-- Mine Spherical Body -->
+    <path
+        android:fillColor="#DC2626"
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="1.5"
+        android:pathData="M66,56 A10,10 0 1,0 66,76 A10,10 0 1,0 66,56 Z" />
+    <!-- Gloss Highlight -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M63,59 A3,3 0 1,0 63,65 A3,3 0 1,0 63,59 Z" />
+
+</vector>

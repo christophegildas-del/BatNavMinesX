@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+  <!-- Spikes -->
+  <path
+      android:strokeColor="#F1FAEE"
+      android:strokeWidth="2"
+      android:strokeLineCap="round"
+      android:pathData="M18,3 L18,33 M3,18 L33,18 M7.4,7.4 L28.6,28.6 M28.6,7.4 L7.4,28.6" />
+  <!-- Mine Outer Body -->
+  <path
+      android:fillColor="#E63946"
+      android:pathData="M18,18m-10,0a10,10 0 1,1 20,0a10,10 0 1,1 -20,0" />
+  <!-- Mine Core -->
+  <path
+      android:fillColor="#1D3557"
+      android:pathData="M18,18m-7,0a7,7 0 1,1 14,0a7,7 0 1,1 -14,0" />
+  <!-- Highlight -->
+  <path
+      android:fillColor="#E63946"
+      android:pathData="M16,14m-2,0a2,2 0 1,1 4,0a2,2 0 1,1 -4,0" />
+</vector>
