@@ -14,6 +14,7 @@ import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
+import com.example.batnavminesx.animation.GameAnimationManager;
 import com.example.batnavminesx.audio.SoundManager;
 import com.example.batnavminesx.model.GameAnimation;
 import com.example.batnavminesx.model.Ship;
@@ -66,7 +67,7 @@ public class RenderView extends View {
     };
 
     private Drawable[][] gridFlammeDrawables;
-    private final List<GameAnimation> activeEffects = new ArrayList<>();
+    private final GameAnimationManager animationManager = new GameAnimationManager();
 
     private final Paint countTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint trophyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -380,7 +381,7 @@ public class RenderView extends View {
         this.engine = engine;
         if (engineChanged) {
             this.lastProcessedResult = (engine != null) ? engine.getLastResult() : null;
-            this.activeEffects.clear();
+            this.animationManager.clear();
             this.playedFinSound = false;
 
             if (engine != null) {
@@ -456,7 +457,7 @@ public class RenderView extends View {
 
         revealAllForDebug = false;
         lastProcessedResult = null;
-        activeEffects.clear();
+        animationManager.clear();
         playedFinSound = false;
 
         recomputeLayout(getWidth(), getHeight());
@@ -1142,24 +1143,16 @@ public class RenderView extends View {
     private void addEphemeralEffect(int row, int col, int type, long durationMs) {
         if (row < 0 || col < 0) return;
         if (type == GameAnimation.TYPE_FLASH_GREEN_MINE) {
-            activeEffects.add(new GameAnimation(row, col, type, System.currentTimeMillis(), durationMs, null));
+            animationManager.addEffect(new GameAnimation(row, col, type, System.currentTimeMillis(), durationMs, null));
             return;
         }
         String gifName = (type == GameAnimation.TYPE_SPLASH) ? "remou" : "explosion";
         Drawable d = createFreshGif(gifName);
-        activeEffects.add(new GameAnimation(row, col, type, System.currentTimeMillis(), durationMs, d));
+        animationManager.addEffect(new GameAnimation(row, col, type, System.currentTimeMillis(), durationMs, d));
     }
 
     private void renderEphemeralEffects(Canvas canvas, long now) {
-        Iterator<GameAnimation> it = activeEffects.iterator();
-        while (it.hasNext()) {
-            GameAnimation anim = it.next();
-            if (anim.isExpired(now)) {
-                it.remove();
-            } else {
-                anim.render(canvas, offsetX, offsetY, cellSize);
-            }
-        }
+        animationManager.renderEffects(canvas, offsetX, offsetY, cellSize, now);
     }
 
     private void drawFlutteringFlagCell(Canvas canvas, float left, float top, float right, float bottom, float cellSize, int r, int c, long now) {
@@ -1437,7 +1430,7 @@ public class RenderView extends View {
                 revealAllForDebug = false;
                 isDetectMineMode = false;
                 lastProcessedResult = null;
-                activeEffects.clear();
+                animationManager.clear();
                 playedFinSound = false;
                 invalidate();
                 removeCallbacks(tickerRunnable);
