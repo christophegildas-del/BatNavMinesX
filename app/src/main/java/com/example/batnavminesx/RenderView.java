@@ -502,17 +502,20 @@ public class RenderView extends View {
         float btnGap = dp(6f);
         float footerHeight = isSolo ? (btnHeight + dp(12f)) : (btnHeight * 2f + btnGap + dp(12f));
 
-        headerCardRect.set(padH, topInset, w - padH, topInset + headerHeight - dp(6f));
+        boolean isLandscape = (w > h);
+        float sidebarW = isLandscape ? Math.min(dp(320f), w * 0.36f) : w;
+
+        headerCardRect.set(padH, topInset, sidebarW - padH, topInset + headerHeight - dp(6f));
         float gearSz = dp(32f);
         btnGear.set(headerCardRect.right - gearSz - dp(8f), headerCardRect.top + dp(8f), headerCardRect.right - dp(8f), headerCardRect.top + dp(8f) + gearSz);
 
-        consoleRect.set(padH - dp(4f), h - bottomInset - footerHeight, w - padH + dp(4f), h - bottomInset + dp(4f));
+        consoleRect.set(padH - dp(4f), h - bottomInset - footerHeight, sidebarW - padH + dp(4f), h - bottomInset + dp(4f));
 
-        // Espace disponible garanti sans chevauchement avec les bandeaux haut et bas
+        // Espace disponible garanti sans chevauchement avec les bandeaux
         float gapV = dp(10f);
         float sandMaxTop = headerCardRect.bottom + gapV;
         float sandMaxBottom = consoleRect.top - gapV;
-        float sandMaxLeft = padH;
+        float sandMaxLeft = isLandscape ? (sidebarW + padH) : padH;
         float sandMaxRight = w - padH;
 
         float availWForSand = Math.max(1f, sandMaxRight - sandMaxLeft);
@@ -521,8 +524,19 @@ public class RenderView extends View {
         int cols = engine.getConfig().gridWidth;
         int rows = engine.getConfig().gridHeight;
 
-        // cellSize s'adapte pour contenir la grille ET le cadre de sable sans mordre sur les bandeaux
-        cellSize = Math.min(availWForSand / (cols + 0.5f), availHForSand / (rows + 0.5f));
+        float cellW = availWForSand / (cols + 0.5f);
+        float cellH = availHForSand / (rows + 0.5f);
+        if (isLandscape && cols != rows) {
+            if (cols > rows) {
+                cellSize = cellW;
+                if ((rows + 0.5f) * cellSize > availHForSand) cellSize = cellH;
+            } else {
+                cellSize = cellH;
+                if ((cols + 0.5f) * cellSize > availWForSand) cellSize = cellW;
+            }
+        } else {
+            cellSize = Math.min(cellW, cellH);
+        }
 
         if (gridFlammeDrawables == null || gridFlammeDrawables.length != rows || gridFlammeDrawables[0].length != cols) {
             gridFlammeDrawables = new Drawable[rows][cols];
@@ -543,6 +557,7 @@ public class RenderView extends View {
 
         float row2Top = h - bottomInset - btnHeight;
         float row2Bottom = row2Top + btnHeight;
+        float maxBoundsW = isLandscape ? Math.min(dp(320f), w * 0.36f) : w;
 
         boolean hasMines = (engine != null && engine.getConfig().numMines > 0);
         boolean trialMode = (engine != null && engine.getConfig().trialMode);
@@ -554,27 +569,27 @@ public class RenderView extends View {
             btnDiscovery.set(0, 0, 0, 0);
             btnDetectMine.set(0, 0, 0, 0);
             btnDebug.set(0, 0, 0, 0);
-            btnReset.set(padH, row2Top, w - padH, row2Bottom);
+            btnReset.set(padH, row2Top, maxBoundsW - padH, row2Bottom);
         } else {
             if (!isSolo) {
                 float row1Top = h - bottomInset - footerHeight + dp(6f);
                 float row1Bottom = row1Top + btnHeight;
-                float midX = w / 2f;
-                float halfGap = dp(6f);
+                float midX = padH + (maxBoundsW - 2 * padH) / 2f;
+                float halfGap = dp(4f);
                 btnReplay.set(padH, row1Top, midX - halfGap, row1Bottom);
-                btnEndTurn.set(midX + halfGap, row1Top, w - padH, row1Bottom);
+                btnEndTurn.set(midX + halfGap, row1Top, maxBoundsW - padH, row1Bottom);
             } else {
                 btnReplay.set(0, 0, 0, 0);
                 btnEndTurn.set(0, 0, 0, 0);
             }
 
-            float row2Width = w - padH * 2f;
+            float row2Width = maxBoundsW - padH * 2f;
             float bGap = dp(4f);
 
             int activeBtns = 0;
-            if (!blindMode) activeBtns++; // btnDiscovery masqué si blindMode
+            if (!blindMode) activeBtns++;
             if (hasMines) activeBtns++;
-            if (trialMode) activeBtns += 2; // btnReset & btnDebug
+            if (trialMode) activeBtns += 2;
 
             if (activeBtns <= 0) {
                 btnDiscovery.set(0, 0, 0, 0);
@@ -602,7 +617,7 @@ public class RenderView extends View {
                 if (trialMode) {
                     btnReset.set(curLeft, row2Top, curLeft + bWidth, row2Bottom);
                     curLeft += bWidth + bGap;
-                    btnDebug.set(curLeft, row2Top, w - padH, row2Bottom);
+                    btnDebug.set(curLeft, row2Top, maxBoundsW - padH, row2Bottom);
                 } else {
                     btnReset.set(0, 0, 0, 0);
                     btnDebug.set(0, 0, 0, 0);
