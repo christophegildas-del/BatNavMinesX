@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat;
 import com.example.batnavminesx.animation.GameAnimationManager;
 import com.example.batnavminesx.audio.SoundManager;
 import com.example.batnavminesx.model.GameAnimation;
+import com.example.batnavminesx.model.GridGeometry;
 import com.example.batnavminesx.model.Ship;
 
 import java.util.ArrayList;
@@ -68,6 +69,7 @@ public class RenderView extends View {
 
     private Drawable[][] gridFlammeDrawables;
     private final GameAnimationManager animationManager = new GameAnimationManager();
+    private boolean isRotatedLandscape = false;
 
     private final Paint countTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint trophyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -504,57 +506,43 @@ public class RenderView extends View {
         float footerHeight = isSolo ? (btnHeight + dp(12f)) : (btnHeight * 2f + btnGap + dp(12f));
 
         boolean isLandscape = (w > h);
-        float sidebarW = isLandscape ? Math.min(dp(320f), w * 0.36f) : w;
+        float sidebarW = isLandscape ? Math.min(dp(320f), w * 0.36f) : 0f;
 
-        headerCardRect.set(padH, topInset, sidebarW - padH, topInset + headerHeight - dp(6f));
-        float gearSz = dp(32f);
-        btnGear.set(headerCardRect.right - gearSz - dp(8f), headerCardRect.top + dp(8f), headerCardRect.right - dp(8f), headerCardRect.top + dp(8f) + gearSz);
+        if (isLandscape) {
+            float headerH = headerHeight - dp(6f);
+            float availSidebarH = Math.max(1f, (h - bottomInset) - topInset);
+            float totalPadding = availSidebarH - headerH - footerHeight;
+            float equalSpacing = (totalPadding > 0) ? (totalPadding / 3f) : dp(8f);
 
-        consoleRect.set(padH - dp(4f), h - bottomInset - footerHeight, sidebarW - padH + dp(4f), h - bottomInset + dp(4f));
+            float headerTop = topInset + equalSpacing;
+            headerCardRect.set(padH, headerTop, sidebarW - padH, headerTop + headerH);
+            float gearSz = dp(32f);
+            btnGear.set(headerCardRect.right - gearSz - dp(8f), headerCardRect.top + dp(8f), headerCardRect.right - dp(8f), headerCardRect.top + dp(8f) + gearSz);
 
-        // Espace disponible garanti sans chevauchement avec les bandeaux
-        float gapV = dp(10f);
-        float sandMaxTop = headerCardRect.bottom + gapV;
-        float sandMaxBottom = consoleRect.top - gapV;
-        float sandMaxLeft = isLandscape ? (sidebarW + padH) : padH;
-        float sandMaxRight = w - padH;
-
-        float availWForSand = Math.max(1f, sandMaxRight - sandMaxLeft);
-        float availHForSand = Math.max(1f, sandMaxBottom - sandMaxTop);
-
-        int cols = engine.getConfig().gridWidth;
-        int rows = engine.getConfig().gridHeight;
-
-        float cellW = availWForSand / (cols + 0.5f);
-        float cellH = availHForSand / (rows + 0.5f);
-        if (isLandscape && cols != rows) {
-            if (cols > rows) {
-                cellSize = cellW;
-                if ((rows + 0.5f) * cellSize > availHForSand) cellSize = cellH;
-            } else {
-                cellSize = cellH;
-                if ((cols + 0.5f) * cellSize > availWForSand) cellSize = cellW;
-            }
+            float consoleTop = headerCardRect.bottom + equalSpacing;
+            consoleRect.set(padH - dp(4f), consoleTop, sidebarW - padH + dp(4f), consoleTop + footerHeight);
         } else {
-            cellSize = Math.min(cellW, cellH);
+            headerCardRect.set(padH, topInset, w - padH, topInset + headerHeight - dp(6f));
+            float gearSz = dp(32f);
+            btnGear.set(headerCardRect.right - gearSz - dp(8f), headerCardRect.top + dp(8f), headerCardRect.right - dp(8f), headerCardRect.top + dp(8f) + gearSz);
+
+            consoleRect.set(padH - dp(4f), h - bottomInset - footerHeight, w - padH + dp(4f), h - bottomInset + dp(4f));
         }
 
-        if (gridFlammeDrawables == null || gridFlammeDrawables.length != rows || gridFlammeDrawables[0].length != cols) {
-            gridFlammeDrawables = new Drawable[rows][cols];
+        int W = engine.getConfig().gridWidth;
+        int H = engine.getConfig().gridHeight;
+
+        GridGeometry geom = engine.getBoard().getGrid().getGeometry();
+        geom.update(w, h, W, H, topInset, bottomInset, padH, isLandscape ? sidebarW : 0f);
+
+        cellSize = geom.getCellSize();
+        offsetX = geom.getOffsetX();
+        offsetY = geom.getOffsetY();
+        isRotatedLandscape = geom.isRotated();
+
+        if (gridFlammeDrawables == null || gridFlammeDrawables.length != H || gridFlammeDrawables[0].length != W) {
+            gridFlammeDrawables = new Drawable[H][W];
         }
-
-        float boardW = cols * cellSize;
-        float boardH = rows * cellSize;
-        float sandMargin = cellSize * 0.25f;
-
-        float sandW = boardW + 2 * sandMargin;
-        float sandH = boardH + 2 * sandMargin;
-
-        float sandLeft = sandMaxLeft + (availWForSand - sandW) / 2f;
-        float sandTop = sandMaxTop + (availHForSand - sandH) / 2f;
-
-        offsetX = sandLeft + sandMargin;
-        offsetY = sandTop + sandMargin;
 
         float row2Top = h - bottomInset - btnHeight;
         float row2Bottom = row2Top + btnHeight;
@@ -1141,14 +1129,27 @@ public class RenderView extends View {
     }
 
     private void addEphemeralEffect(int row, int col, int type, long durationMs) {
-        if (row < 0 || col < 0) return;
+        if (row < 0 || col < 0 || engine == null) return;
+        GridGeometry geom = engine.getBoard().getGrid().getGeometry();
+        int dr, dc;
+        if (!geom.isRotated()) {
+            dr = row;
+            dc = col;
+        } else if (geom.isLandscape()) {
+            dr = col;
+            dc = row;
+        } else {
+            dr = col;
+            dc = engine.getConfig().gridHeight - 1 - row;
+        }
+
         if (type == GameAnimation.TYPE_FLASH_GREEN_MINE) {
-            animationManager.addEffect(new GameAnimation(row, col, type, System.currentTimeMillis(), durationMs, null));
+            animationManager.addEffect(new GameAnimation(dr, dc, type, System.currentTimeMillis(), durationMs, null));
             return;
         }
         String gifName = (type == GameAnimation.TYPE_SPLASH) ? "remou" : "explosion";
         Drawable d = createFreshGif(gifName);
-        animationManager.addEffect(new GameAnimation(row, col, type, System.currentTimeMillis(), durationMs, d));
+        animationManager.addEffect(new GameAnimation(dr, dc, type, System.currentTimeMillis(), durationMs, d));
     }
 
     private void renderEphemeralEffects(Canvas canvas, long now) {

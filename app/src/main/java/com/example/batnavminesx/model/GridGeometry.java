@@ -18,13 +18,13 @@ public class GridGeometry {
         this.isLandscape = (w > h);
 
         if (isLandscape) {
-            this.dispRows = Math.min(W, H);
-            this.dispCols = Math.max(W, H);
-            this.isRotated = (H > W);
+            this.dispRows = W;
+            this.dispCols = H;
+            this.isRotated = (W != H);
         } else {
-            this.dispRows = Math.max(W, H);
-            this.dispCols = Math.min(W, H);
-            this.isRotated = (W > H);
+            this.dispRows = H;
+            this.dispCols = W;
+            this.isRotated = false;
         }
 
         float gridAreaLeft = isLandscape ? (sidebarW + padH) : padH;
@@ -65,14 +65,26 @@ public class GridGeometry {
 
     public int getModelRow(int dr, int dc) {
         if (!isRotated) return dr;
-        if (isLandscape) return dc;
-        return gridHeight - 1 - dc;
+        return dc;
     }
 
     public int getModelCol(int dr, int dc) {
         if (!isRotated) return dc;
-        if (isLandscape) return gridWidth - 1 - dr;
         return dr;
+    }
+
+    public float[] gridToScreen(int r, int c) {
+        int dr, dc;
+        if (!isRotated) {
+            dr = r;
+            dc = c;
+        } else {
+            dr = c;
+            dc = r;
+        }
+        float x = offsetX + dc * cellSize + cellSize / 2f;
+        float y = offsetY + dr * cellSize + cellSize / 2f;
+        return new float[]{x, y};
     }
 
     public int[] screenToGrid(float x, float y) {
