@@ -210,6 +210,28 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
+        <!-- Show Grid Axis -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="6dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Afficher les repères (lettres/chiffres)"
+                android:textColor="#000000"
+                android:textStyle="bold" />
+
+            <CheckBox
+                android:id="@+id/dialog_cb_grid_axis"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
         <!-- Dashboard Console Buttons Frame -->
         <LinearLayout
             android:layout_width="match_parent"

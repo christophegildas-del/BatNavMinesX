@@ -23,7 +23,8 @@ public class GameAnimation {
         greenFlashPaint.setColor(Color.rgb(34, 197, 94)); // #22C55E Bright Green
     }
 
-    public GameAnimation(int displayRow, int displayCol, int type, long startTime, long durationMs, Drawable drawable) {
+    public GameAnimation(int displayRow, int displayCol, int type,
+                         long startTime, long durationMs, Drawable drawable) {
         this.displayRow = displayRow;
         this.displayCol = displayCol;
         this.type = type;
@@ -32,23 +33,23 @@ public class GameAnimation {
         this.drawable = drawable;
     }
 
-    public int getRow() { return displayRow; }
-    public int getCol() { return displayCol; }
+    public int getDisplayRow() { return displayRow; }
+    public int getDisplayCol() { return displayCol; }
     public int getType() { return type; }
 
     public boolean isExpired(long now) {
         return (now - startTime) > durationMs;
     }
 
-    public void render(Canvas canvas, float offsetX, float offsetY, float cellSize) {
+    public void render(Canvas canvas, float offsetX, float offsetY, float cellSize, long now) {
         float left = offsetX + displayCol * cellSize;
         float top = offsetY + displayRow * cellSize;
         float right = left + cellSize;
         float bottom = top + cellSize;
 
         if (type == TYPE_FLASH_GREEN_MINE) {
-            long elapsed = System.currentTimeMillis() - startTime;
-            boolean isOn = (elapsed / 180) % 2 == 0;
+            long elapsed = Math.max(0L, now - startTime);
+            boolean isOn = (elapsed / 180L) % 2L == 0L;
             if (isOn) {
                 canvas.drawRect(left, top, right, bottom, greenFlashPaint);
             }
@@ -59,9 +60,19 @@ public class GameAnimation {
 
         if (type == TYPE_SPLASH) {
             float pad = cellSize * 0.35f;
-            drawable.setBounds((int) (left - pad), (int) (top - pad), (int) (right + pad), (int) (bottom + pad));
+            drawable.setBounds(
+                    Math.round(left - pad),
+                    Math.round(top - pad),
+                    Math.round(right + pad),
+                    Math.round(bottom + pad)
+            );
         } else {
-            drawable.setBounds((int) left, (int) top, (int) right, (int) bottom);
+            drawable.setBounds(
+                    Math.round(left),
+                    Math.round(top),
+                    Math.round(right),
+                    Math.round(bottom)
+            );
         }
         drawable.draw(canvas);
     }

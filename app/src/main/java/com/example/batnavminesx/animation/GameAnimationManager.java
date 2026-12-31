@@ -27,7 +27,7 @@ public class GameAnimationManager {
             if (anim.isExpired(now)) {
                 it.remove();
             } else {
-                anim.render(canvas, offsetX, offsetY, cellSize);
+                anim.render(canvas, offsetX, offsetY, cellSize, now);
             }
         }
     }

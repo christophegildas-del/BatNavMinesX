@@ -17,6 +17,7 @@ public class GameConfig {
     public int numPlayers = 2; // 1 = Solo, 2 = Multi
     public boolean silent = false; // Sans bruitages
     public boolean trialMode = false; // Mode essai (bouton "Voir carte")
+    public boolean showGridAxis = true; // Afficher les axes (lettres/chiffres)
     public String[] playerNames = {"Joueur 1", "Joueur 2"};
 
     // Getters/Setters délégués à `params` pour rétrocompatibilité
@@ -136,6 +137,7 @@ public class GameConfig {
         cfg.numPlayers = prefs.getInt("numPlayers", cfg.numPlayers);
         cfg.silent = prefs.getBoolean("silent", cfg.silent);
         cfg.trialMode = prefs.getBoolean("trialMode", cfg.trialMode);
+        cfg.showGridAxis = prefs.getBoolean("showGridAxis", cfg.showGridAxis);
 
         String p1 = prefs.getString("p1", "Joueur 1");
         String p2 = prefs.getString("p2", "Joueur 2");
@@ -162,6 +164,7 @@ public class GameConfig {
         editor.putInt("numPlayers", numPlayers)
                 .putBoolean("silent", silent)
                 .putBoolean("trialMode", trialMode)
+                .putBoolean("showGridAxis", showGridAxis)
                 .putString("p1", p1)
                 .putString("p2", p2)
                 .apply();

@@ -72,6 +72,7 @@ public class HomeFragment extends Fragment {
         CheckBox cbTrial = dialogView.findViewById(R.id.dialog_cb_trial_mode);
         CheckBox cbSilent = dialogView.findViewById(R.id.dialog_cb_silent);
         CheckBox cbBlind = dialogView.findViewById(R.id.dialog_cb_blind_mode);
+        CheckBox cbGridAxis = dialogView.findViewById(R.id.dialog_cb_grid_axis);
 
         if (cfg.playerNames != null && cfg.playerNames.length > 0) {
             etP1.setText(cfg.playerNames[0]);
@@ -97,6 +98,7 @@ public class HomeFragment extends Fragment {
         cbTrial.setChecked(cfg.trialMode);
         cbSilent.setChecked(cfg.silent);
         if (cbBlind != null) cbBlind.setChecked(cfg.blindMode);
+        if (cbGridAxis != null) cbGridAxis.setChecked(cfg.showGridAxis);
 
         rgMode.setOnCheckedChangeListener((group, checkedId) -> {
             boolean isBt = (checkedId == R.id.dialog_rb_mode_bluetooth);
@@ -136,6 +138,7 @@ public class HomeFragment extends Fragment {
                 cfg.trialMode = cbTrial.isChecked();
                 cfg.silent = cbSilent.isChecked();
                 if (cbBlind != null) cfg.blindMode = cbBlind.isChecked();
+                if (cbGridAxis != null) cfg.showGridAxis = cbGridAxis.isChecked();
 
                 cfg.save(requireContext());
                 viewModel.reloadGame(requireContext());
