@@ -43,10 +43,10 @@ public class GameParams implements Serializable {
 
     public static GameParams createDefault() {
         GameParams p = new GameParams();
-        p.shipFleet.put(5, 2); // Porte-avions / Cuirassé
-        p.shipFleet.put(4, 3); // Croiseur
-        p.shipFleet.put(3, 4); // Sous-marin
-        p.shipFleet.put(2, 2); // Torpilleur / Patrouilleur
+        p.shipFleet.put(5, 2);
+        p.shipFleet.put(4, 3);
+        p.shipFleet.put(3, 4);
+        p.shipFleet.put(2, 2);
 
         p.scoreSunkByLength.put(5, 10);
         p.scoreSunkByLength.put(4, 20);
@@ -105,8 +105,10 @@ public class GameParams implements Serializable {
     public static GameParams fromJson(JSONObject obj) {
         if (obj == null) return createDefault();
         GameParams p = createDefault();
-        p.gridWidth = obj.optInt("gridWidth", p.gridWidth);
-        p.gridHeight = obj.optInt("gridHeight", p.gridHeight);
+        int rawW = obj.optInt("gridWidth", p.gridWidth);
+        int rawH = obj.optInt("gridHeight", p.gridHeight);
+        p.gridWidth = (rawW > 0) ? rawW : p.gridWidth;
+        p.gridHeight = (rawH > 0) ? rawH : p.gridHeight;
         p.gridSize = Math.max(p.gridWidth, p.gridHeight);
 
         p.numMines = obj.optInt("numMines", p.numMines);
@@ -157,8 +159,10 @@ public class GameParams implements Serializable {
 
     public void loadFromPrefs(SharedPreferences prefs) {
         int oldGridSize = prefs.getInt("gridSize", 15);
-        gridWidth = prefs.getInt("gridWidth", oldGridSize);
-        gridHeight = prefs.getInt("gridHeight", oldGridSize);
+        int rawW = prefs.getInt("gridWidth", oldGridSize);
+        int rawH = prefs.getInt("gridHeight", oldGridSize);
+        gridWidth = (rawW > 0) ? rawW : 15;
+        gridHeight = (rawH > 0) ? rawH : 15;
         gridSize = Math.max(gridWidth, gridHeight);
 
         numMines = prefs.getInt("numMines", numMines);
@@ -182,7 +186,10 @@ public class GameParams implements Serializable {
         scoreSunkByLength.put(3, prefs.getInt("scoreSunk3", 30));
         scoreSunkByLength.put(2, prefs.getInt("scoreSunk2", 50));
 
+        replayOnWater = prefs.getBoolean("replayOnWater", replayOnWater);
+        replayOnHit = prefs.getBoolean("replayOnHit", replayOnHit);
         replayOnSunk = prefs.getBoolean("replayOnSunk", replayOnSunk);
+        replayOnMine = prefs.getBoolean("replayOnMine", replayOnMine);
 
         Integer def5 = shipFleet.get(5);
         Integer def4 = shipFleet.get(4);
@@ -206,7 +213,11 @@ public class GameParams implements Serializable {
         Integer sunk3 = scoreSunkByLength.get(3);
         Integer sunk2 = scoreSunkByLength.get(2);
 
-        gridSize = Math.max(gridWidth, gridHeight);
+        int safeW = (gridWidth > 0) ? gridWidth : 15;
+        int safeH = (gridHeight > 0) ? gridHeight : 15;
+        gridWidth = safeW;
+        gridHeight = safeH;
+        gridSize = Math.max(safeW, safeH);
 
         editor.putInt("gridWidth", gridWidth)
                 .putInt("gridHeight", gridHeight)
@@ -223,11 +234,14 @@ public class GameParams implements Serializable {
                 .putInt("scoreDiscovery", scoreDiscovery)
                 .putInt("scoreMineDetected", scoreMineDetected)
                 .putInt("scoreMineDetectFailed", scoreMineDetectFailed)
-                .putInt("scoreSunk5", sunk5 != null ? sunk5 : 50)
-                .putInt("scoreSunk4", sunk4 != null ? sunk4 : 40)
+                .putInt("scoreSunk5", sunk5 != null ? sunk5 : 10)
+                .putInt("scoreSunk4", sunk4 != null ? sunk4 : 20)
                 .putInt("scoreSunk3", sunk3 != null ? sunk3 : 30)
-                .putInt("scoreSunk2", sunk2 != null ? sunk2 : 20)
+                .putInt("scoreSunk2", sunk2 != null ? sunk2 : 50)
+                .putBoolean("replayOnWater", replayOnWater)
+                .putBoolean("replayOnHit", replayOnHit)
                 .putBoolean("replayOnSunk", replayOnSunk)
+                .putBoolean("replayOnMine", replayOnMine)
                 .putInt("ship5", s5 != null ? s5 : 0)
                 .putInt("ship4", s4 != null ? s4 : 0)
                 .putInt("ship3", s3 != null ? s3 : 0)

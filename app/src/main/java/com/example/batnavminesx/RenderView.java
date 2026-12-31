@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Handler;
@@ -58,25 +57,34 @@ public class RenderView extends View {
     private float touchDownX = 0f;
     private float touchDownY = 0f;
     private boolean isLongPressHandled = false;
+    private boolean isTouchActive = false;
 
     private final Runnable longPressRunnable = new Runnable() {
         @Override
         public void run() {
-            if (engine == null || touchDownRow < 0 || touchDownCol < 0) return;
+            if (!isAttachedToWindow() || !isTouchActive || engine == null) return;
+            final int r = touchDownRow;
+            final int c = touchDownCol;
+            if (r < 0 || c < 0) return;
             if (engine.getConfig().numMines <= 0) return;
+
             int localIdx = (viewModel != null) ? viewModel.getLocalPlayerIndex() : -1;
             if (localIdx >= 0 && engine.getCurrentPlayer() != localIdx) return;
 
             isLongPressHandled = true;
+            longPressHandler.removeCallbacks(this);
             try {
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             } catch (Exception ignored) {}
 
-            GameEngine.ShotResult res = engine.detectMine(touchDownRow, touchDownCol);
+            GameEngine.ShotResult res = engine.detectMine(r, c);
             if (res != null && res.outcome != GameEngine.Outcome.ALREADY_REVEALED) {
                 saveStats();
-                if (viewModel != null) viewModel.sendDetectMine(touchDownRow, touchDownCol);
+                if (viewModel != null) {
+                    viewModel.sendDetectMine(r, c);
+                }
             }
+            if (engine.isGameOver()) recomputeLayout(getWidth(), getHeight());
             invalidate();
         }
     };
@@ -502,6 +510,8 @@ public class RenderView extends View {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        longPressHandler.removeCallbacks(longPressRunnable);
+        isTouchActive = false;
         removeCallbacks(tickerRunnable);
         if (soundManager != null) {
             soundManager.release();
@@ -512,6 +522,10 @@ public class RenderView extends View {
     @Override
     protected void onVisibilityChanged(View changedView, int visibility) {
         super.onVisibilityChanged(changedView, visibility);
+        if (visibility != VISIBLE) {
+            longPressHandler.removeCallbacks(longPressRunnable);
+            isTouchActive = false;
+        }
         removeCallbacks(tickerRunnable);
         if (visibility == VISIBLE) post(tickerRunnable);
     }
@@ -634,20 +648,21 @@ public class RenderView extends View {
     public boolean onTouchEvent(MotionEvent event) {
         float x = event.getX();
         float y = event.getY();
-        int action = event.getAction();
+        int action = event.getActionMasked();
 
         if (action == MotionEvent.ACTION_DOWN) {
             touchDownX = x;
             touchDownY = y;
             isLongPressHandled = false;
+            isTouchActive = true;
             touchDownRow = -1;
             touchDownCol = -1;
+            longPressHandler.removeCallbacks(longPressRunnable);
             if (engine != null && cellSize > 0f) {
                 GridCoord m = engine.getBoard().getGrid().getGeometry().screenToModel(x, y);
                 if (m != null) {
                     touchDownRow = m.row;
                     touchDownCol = m.col;
-                    longPressHandler.removeCallbacks(longPressRunnable);
                     longPressHandler.postDelayed(longPressRunnable, 450L);
                 }
             }
@@ -659,9 +674,23 @@ public class RenderView extends View {
             }
             return true;
         }
+        if (action == MotionEvent.ACTION_CANCEL) {
+            longPressHandler.removeCallbacks(longPressRunnable);
+            isTouchActive = false;
+            touchDownRow = -1;
+            touchDownCol = -1;
+            return true;
+        }
         if (action == MotionEvent.ACTION_UP) {
             longPressHandler.removeCallbacks(longPressRunnable);
-            if (isLongPressHandled || engine == null) return true;
+            isTouchActive = false;
+            if (isLongPressHandled || engine == null) {
+                touchDownRow = -1;
+                touchDownCol = -1;
+                return true;
+            }
+            touchDownRow = -1;
+            touchDownCol = -1;
 
             if (topDashBoard.containsGear(x, y)) {
                 if (optionsClickListener != null) optionsClickListener.onOpenGameOptions();

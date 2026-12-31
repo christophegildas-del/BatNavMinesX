@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothServerSocket;
 import android.bluetooth.BluetoothSocket;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +16,7 @@ import java.util.UUID;
 
 public class BluetoothManagerService {
 
+    private static final String TAG = "BT_SYNC";
     private static final String APP_NAME = "BatNavMinesX";
     private static final UUID MY_UUID = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
 
@@ -130,11 +132,16 @@ public class BluetoothManagerService {
     public void sendMessage(String message) {
         ConnectedThread r;
         synchronized (this) {
-            if (state != STATE_CONNECTED) return;
+            if (state != STATE_CONNECTED) {
+                Log.w(TAG, "BT write skipped, state=" + state);
+                return;
+            }
             r = connectedThread;
         }
         if (r != null) {
-            r.write((message + "\n").getBytes(StandardCharsets.UTF_8));
+            byte[] bytes = (message + "\n").getBytes(StandardCharsets.UTF_8);
+            Log.d(TAG, "BT write bytes=" + bytes.length + " msg=" + message);
+            r.write(bytes);
         }
     }
 
@@ -160,7 +167,7 @@ public class BluetoothManagerService {
             try {
                 tmp = bluetoothAdapter.listenUsingRfcommWithServiceRecord(APP_NAME, MY_UUID);
             } catch (SecurityException | IOException e) {
-                // handle error
+                Log.e(TAG, "AcceptThread error", e);
             }
             serverSocket = tmp;
         }
@@ -211,7 +218,7 @@ public class BluetoothManagerService {
             try {
                 tmp = device.createRfcommSocketToServiceRecord(MY_UUID);
             } catch (SecurityException | IOException e) {
-                // handle error
+                Log.e(TAG, "ConnectThread error", e);
             }
             mmSocket = tmp;
         }
@@ -285,12 +292,14 @@ public class BluetoothManagerService {
                                 String msg = sb.substring(0, newLineIdx).trim();
                                 sb.delete(0, newLineIdx + 1);
                                 if (!msg.isEmpty() && listener != null) {
+                                    Log.d(TAG, "BT frame len=" + msg.length());
                                     mainHandler.post(() -> listener.onMessageReceived(msg));
                                 }
                             }
                         }
                     }
                 } catch (IOException e) {
+                    Log.e(TAG, "ConnectedThread read error", e);
                     connectionLost();
                     break;
                 }
@@ -303,7 +312,9 @@ public class BluetoothManagerService {
                     mmOutStream.write(bytes);
                     mmOutStream.flush();
                 }
-            } catch (IOException ignored) {}
+            } catch (IOException e) {
+                Log.e(TAG, "ConnectedThread write error", e);
+            }
         }
 
         public void cancel() {

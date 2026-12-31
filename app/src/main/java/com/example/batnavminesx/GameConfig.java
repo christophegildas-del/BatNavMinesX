@@ -10,18 +10,18 @@ import java.util.Map;
 public class GameConfig {
     private static final String PREFS_NAME = "batnav_config";
 
-    // Encapsulation des paramètres du plateau et des règles de jeu
     public GameParams params = GameParams.createDefault();
 
-    // Paramètres système/locaux
-    public int numPlayers = 2; // 1 = Solo, 2 = Multi
-    public boolean silent = false; // Sans bruitages
-    public boolean trialMode = false; // Mode essai (bouton "Voir carte")
-    public boolean showGridAxis = true; // Afficher les axes (lettres/chiffres)
+    public int numPlayers = 2;
+    public boolean silent = false;
+    public boolean trialMode = false;
+    public boolean showGridAxis = true;
     public String[] playerNames = {"Joueur 1", "Joueur 2"};
-    public int[] playerColors = {android.graphics.Color.rgb(14, 165, 233), android.graphics.Color.rgb(220, 38, 38)};
+    public int[] playerColors = {
+            android.graphics.Color.rgb(14, 165, 233),
+            android.graphics.Color.rgb(220, 38, 38)
+    };
 
-    // Getters/Setters délégués à `params` pour rétrocompatibilité
     public int getGridWidth() { return params.gridWidth; }
     public int getGridHeight() { return params.gridHeight; }
     public int getGridSize() { return params.gridSize; }
@@ -39,7 +39,6 @@ public class GameConfig {
     public int getScoreMineDetected() { return params.scoreMineDetected; }
     public int getScoreMineDetectFailed() { return params.scoreMineDetectFailed; }
 
-    // Rétrocompatibilité d'accès direct aux champs
     public int gridWidth;
     public int gridHeight;
     public int gridSize;
@@ -70,7 +69,13 @@ public class GameConfig {
     }
 
     public void syncFieldsFromParams() {
-        if (params == null) params = GameParams.createDefault();
+        if (params == null) {
+            params = GameParams.createDefault();
+        }
+        if (params.gridWidth <= 0) params.gridWidth = 15;
+        if (params.gridHeight <= 0) params.gridHeight = 15;
+        params.gridSize = Math.max(params.gridWidth, params.gridHeight);
+
         if (params.radar && params.blindMode) {
             params.blindMode = false;
         }
@@ -98,25 +103,33 @@ public class GameConfig {
     }
 
     public void syncParamsFromFields() {
-        if (params == null) params = GameParams.createDefault();
+        if (params == null) {
+            params = GameParams.createDefault();
+        }
         if (this.radar && this.blindMode) {
             this.blindMode = false;
         }
-        params.gridWidth = this.gridWidth;
-        params.gridHeight = this.gridHeight;
-        params.gridSize = Math.max(this.gridWidth, this.gridHeight);
+        int safeW = (this.gridWidth > 0) ? this.gridWidth : params.gridWidth;
+        int safeH = (this.gridHeight > 0) ? this.gridHeight : params.gridHeight;
+        params.gridWidth = safeW;
+        params.gridHeight = safeH;
+        params.gridSize = Math.max(safeW, safeH);
         params.numMines = this.numMines;
         params.initialReserve = this.initialReserve;
         params.maxGameDurationSeconds = this.maxGameDurationSeconds;
         params.radar = this.radar;
         params.blindMode = this.blindMode;
-        params.shipFleet = this.shipFleet;
+        if (this.shipFleet != null) {
+            params.shipFleet = this.shipFleet;
+        }
         params.scoreWater = this.scoreWater;
         params.scoreHit = this.scoreHit;
         params.scoreSunk = this.scoreSunk;
         params.scoreMine = this.scoreMine;
         params.scoreDiscovery = this.scoreDiscovery;
-        params.scoreSunkByLength = this.scoreSunkByLength;
+        if (this.scoreSunkByLength != null) {
+            params.scoreSunkByLength = this.scoreSunkByLength;
+        }
         params.scoreMineDetected = this.scoreMineDetected;
         params.scoreMineDetectFailed = this.scoreMineDetectFailed;
         params.replayOnWater = this.replayOnWater;
