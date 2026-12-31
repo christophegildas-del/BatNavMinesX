@@ -170,7 +170,7 @@ public class Grid {
         int count = 0;
         for (int dr = -1; dr <= 1; dr++) {
             for (int dc = -1; dc <= 1; dc++) {
-                if (dr == 0 && dr == 0) continue;
+                if (dr == 0 && dc == 0) continue;
                 int rr = r + dr;
                 int cc = c + dc;
                 if (isValidPosition(rr, cc)) {

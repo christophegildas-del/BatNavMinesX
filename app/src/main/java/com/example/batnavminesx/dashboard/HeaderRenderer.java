@@ -123,6 +123,15 @@ public class HeaderRenderer {
             }
         }
 
+        int p = engine.getCurrentPlayer();
+        int opp = (p == 0) ? 1 : 0;
+
+        if (cfg.playerColors != null && cfg.playerColors.length > p) {
+            style.titlePaint.setColor(cfg.playerColors[p]);
+        } else {
+            style.titlePaint.setColor(Color.WHITE);
+        }
+
         style.titlePaint.setTextAlign(Paint.Align.CENTER);
         float curY = card.top + dp(24f, style.density);
         if (!lines.isEmpty()) {
@@ -146,9 +155,6 @@ public class HeaderRenderer {
                 curY += style.titlePaint.getFontSpacing() + dp(4f, style.density);
             }
         }
-
-        int p = engine.getCurrentPlayer();
-        int opp = (p == 0) ? 1 : 0;
 
         String ptsVal;
         if (isSolo) {

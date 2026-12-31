@@ -4,16 +4,16 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.drawable.Drawable;
 
 import com.example.batnavminesx.GameEngine;
+import com.example.batnavminesx.animation.AnimatedGif;
 import com.example.batnavminesx.model.GridCoord;
 import com.example.batnavminesx.model.GridGeometry;
 
 public class GridRenderer {
 
     public interface GifFactory {
-        Drawable create(String name);
+        AnimatedGif create(String name);
     }
 
     public static class Style {
@@ -74,8 +74,8 @@ public class GridRenderer {
     public void draw(Canvas canvas,
                      GameEngine engine,
                      GridGeometry geom,
-                     Drawable ocean,
-                     Drawable[][] gridFlammeDrawables,
+                     AnimatedGif ocean,
+                     AnimatedGif[][] gridFlammeDrawables,
                      boolean revealAllForDebug,
                      long now,
                      Style style,
@@ -108,9 +108,7 @@ public class GridRenderer {
         drawCornerRivets(canvas, sandRect, style);
 
         if (ocean != null) {
-            ocean.setBounds(Math.round(boardLeft), Math.round(boardTop),
-                    Math.round(boardRight), Math.round(boardBottom));
-            ocean.draw(canvas);
+            ocean.draw(canvas, boardLeft, boardTop, boardRight, boardBottom);
         } else {
             tempRect.set(boardLeft, boardTop, boardRight, boardBottom);
             canvas.drawRect(tempRect, style.waterFallbackPaint);
@@ -149,7 +147,7 @@ public class GridRenderer {
                         canvas.drawRect(left, top, right, bottom, style.charredRedPaint);
                         canvas.drawRect(left, top, right, bottom, style.gridLinePaint);
 
-                        Drawable flamme = null;
+                        AnimatedGif flamme = null;
                         if (gridFlammeDrawables != null && r < gridFlammeDrawables.length && c < gridFlammeDrawables[r].length) {
                             if (gridFlammeDrawables[r][c] == null && flammeFactory != null) {
                                 gridFlammeDrawables[r][c] = flammeFactory.create("flamme");
@@ -157,9 +155,7 @@ public class GridRenderer {
                             flamme = gridFlammeDrawables[r][c];
                         }
                         if (flamme != null) {
-                            flamme.setBounds(Math.round(left), Math.round(top),
-                                    Math.round(right), Math.round(bottom));
-                            flamme.draw(canvas);
+                            flamme.draw(canvas, left, top, right, bottom);
                         } else {
                             canvas.drawCircle(cx, cy, cellSize * 0.22f, style.hitMarkerPaint);
                         }

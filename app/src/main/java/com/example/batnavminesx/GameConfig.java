@@ -19,6 +19,7 @@ public class GameConfig {
     public boolean trialMode = false; // Mode essai (bouton "Voir carte")
     public boolean showGridAxis = true; // Afficher les axes (lettres/chiffres)
     public String[] playerNames = {"Joueur 1", "Joueur 2"};
+    public int[] playerColors = {android.graphics.Color.rgb(14, 165, 233), android.graphics.Color.rgb(220, 38, 38)};
 
     // Getters/Setters délégués à `params` pour rétrocompatibilité
     public int getGridWidth() { return params.gridWidth; }
@@ -138,6 +139,9 @@ public class GameConfig {
         cfg.silent = prefs.getBoolean("silent", cfg.silent);
         cfg.trialMode = prefs.getBoolean("trialMode", cfg.trialMode);
         cfg.showGridAxis = prefs.getBoolean("showGridAxis", cfg.showGridAxis);
+        int c1 = prefs.getInt("color_0", android.graphics.Color.rgb(14, 165, 233));
+        int c2 = prefs.getInt("color_1", android.graphics.Color.rgb(220, 38, 38));
+        cfg.playerColors = new int[]{c1, c2};
 
         String p1 = prefs.getString("p1", "Joueur 1");
         String p2 = prefs.getString("p2", "Joueur 2");
@@ -165,6 +169,8 @@ public class GameConfig {
                 .putBoolean("silent", silent)
                 .putBoolean("trialMode", trialMode)
                 .putBoolean("showGridAxis", showGridAxis)
+                .putInt("color_0", playerColors != null && playerColors.length > 0 ? playerColors[0] : android.graphics.Color.rgb(14, 165, 233))
+                .putInt("color_1", playerColors != null && playerColors.length > 1 ? playerColors[1] : android.graphics.Color.rgb(220, 38, 38))
                 .putString("p1", p1)
                 .putString("p2", p2)
                 .apply();

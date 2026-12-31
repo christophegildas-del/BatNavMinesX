@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
+import com.example.batnavminesx.animation.AnimatedGif;
 import com.example.batnavminesx.animation.GameAnimationManager;
 import com.example.batnavminesx.audio.SoundManager;
 import com.example.batnavminesx.dashboard.BottomDashBoard;
@@ -88,9 +89,9 @@ public class RenderView extends View {
     private final ConsoleRenderer consoleRenderer = new ConsoleRenderer();
     private final GameAnimationManager animationManager = new GameAnimationManager();
 
-    private Drawable[][] gridFlammeDrawables;
-    private final Map<String, Drawable> shipGifCache = new HashMap<>();
-    private Drawable oceanDrawable;
+    private AnimatedGif[][] gridFlammeDrawables;
+    private final Map<String, AnimatedGif> shipGifCache = new HashMap<>();
+    private AnimatedGif oceanAnimatedGif;
     private Drawable dashboardBgDrawable;
 
     private float cellSize;
@@ -267,7 +268,9 @@ public class RenderView extends View {
             this.animationManager.clear();
             this.playedFinSound = false;
             if (engine != null) {
-                gridFlammeDrawables = new Drawable[engine.getConfig().gridHeight][engine.getConfig().gridWidth];
+                int gw = engine.getConfig().gridWidth;
+                int gh = engine.getConfig().gridHeight;
+                gridFlammeDrawables = new AnimatedGif[gh][gw];
             }
         }
         recomputeLayout(getWidth(), getHeight());
@@ -281,7 +284,7 @@ public class RenderView extends View {
         GameConfig cfg = GameConfig.load(ctx);
         engine = new GameEngine(cfg);
         engine.loadDailyStats(com.example.batnavminesx.StatsStorage.load(ctx));
-        gridFlammeDrawables = new Drawable[cfg.gridHeight][cfg.gridWidth];
+        gridFlammeDrawables = new AnimatedGif[cfg.gridHeight][cfg.gridWidth];
         revealAllForDebug = false;
         isDetectMineMode = false;
         lastProcessedResult = null;
@@ -310,32 +313,29 @@ public class RenderView extends View {
         return dashboardBgDrawable;
     }
 
-    private Drawable getOceanDrawable() {
-        if (oceanDrawable == null) {
-            try { oceanDrawable = ContextCompat.getDrawable(getContext(), R.drawable.ocean); }
-            catch (Exception ignored) {}
+    private AnimatedGif getOceanAnimatedGif() {
+        if (oceanAnimatedGif == null) {
+            try {
+                int resId = getResources().getIdentifier("ocean", "drawable", getContext().getPackageName());
+                if (resId != 0) {
+                    oceanAnimatedGif = new AnimatedGif(getContext(), resId);
+                }
+            } catch (Exception ignored) {}
         }
-        if (oceanDrawable instanceof Animatable && !((Animatable) oceanDrawable).isRunning()) {
-            ((Animatable) oceanDrawable).start();
-        }
-        return oceanDrawable;
+        return oceanAnimatedGif;
     }
 
-    private Drawable createFreshGif(String name) {
+    private AnimatedGif createFreshAnimatedGif(String name) {
         try {
-            int resId = getContext().getResources().getIdentifier(name, "drawable", getContext().getPackageName());
+            int resId = getResources().getIdentifier(name, "drawable", getContext().getPackageName());
             if (resId != 0) {
-                Drawable d = ContextCompat.getDrawable(getContext(), resId);
-                if (d instanceof Animatable && !((Animatable) d).isRunning()) {
-                    ((Animatable) d).start();
-                }
-                return d;
+                return new AnimatedGif(getContext(), resId);
             }
         } catch (Exception ignored) {}
         return null;
     }
 
-    private Drawable getShipGifDrawable(int length, boolean horizontal) {
+    private AnimatedGif getShipGifDrawable(int length, boolean horizontal) {
         String name = "";
         if (length == 5) name = horizontal ? "porte_avions" : "porte_avions_v";
         else if (length == 4) name = horizontal ? "croiseur" : "croiseur_v";
@@ -343,9 +343,9 @@ public class RenderView extends View {
         else if (length == 2) name = horizontal ? "torpilleur" : "torpilleur_v";
         if (name.isEmpty()) return null;
 
-        Drawable d = shipGifCache.get(name);
+        AnimatedGif d = shipGifCache.get(name);
         if (d == null) {
-            d = createFreshGif(name);
+            d = createFreshAnimatedGif(name);
             if (d != null) shipGifCache.put(name, d);
         }
         return d;
@@ -391,15 +391,28 @@ public class RenderView extends View {
                 topDashBoard.headerCardRect.right - dp(8f),
                 topDashBoard.headerCardRect.top + dp(8f) + gearSz);
 
+        float topBound, bottomBound, leftBound, rightBound;
+        if (isLandscape) {
+            topBound = topInset;
+            bottomBound = h - bottomInset;
+            leftBound = sidebarW + padH;
+            rightBound = w - padH;
+        } else {
+            topBound = topDashBoard.headerCardRect.bottom + dp(8f);
+            bottomBound = bottomDashBoard.consoleRect.top - dp(8f);
+            leftBound = padH;
+            rightBound = w - padH;
+        }
+
         GridGeometry geom = engine.getBoard().getGrid().getGeometry();
-        geom.update(w, h, cfg.gridWidth, cfg.gridHeight, topInset, bottomInset, padH, sidebarW);
+        geom.update(w, h, cfg.gridWidth, cfg.gridHeight, topBound, bottomBound, leftBound, rightBound);
         cellSize = geom.getCellSize();
         offsetX = geom.getOffsetX();
         offsetY = geom.getOffsetY();
 
         if (gridFlammeDrawables == null || gridFlammeDrawables.length != cfg.gridHeight
                 || gridFlammeDrawables[0].length != cfg.gridWidth) {
-            gridFlammeDrawables = new Drawable[cfg.gridHeight][cfg.gridWidth];
+            gridFlammeDrawables = new AnimatedGif[cfg.gridHeight][cfg.gridWidth];
         }
 
         float maxBoundsW = isLandscape ? sidebarW : w;
@@ -530,8 +543,8 @@ public class RenderView extends View {
 
         GridGeometry geom = engine.getBoard().getGrid().getGeometry();
         if (cellSize > 0f) {
-            gridRenderer.draw(canvas, engine, geom, getOceanDrawable(), gridFlammeDrawables,
-                    revealAllForDebug, now, gridStyle, this::createFreshGif);
+            gridRenderer.draw(canvas, engine, geom, getOceanAnimatedGif(), gridFlammeDrawables,
+                    revealAllForDebug, now, gridStyle, this::createFreshAnimatedGif);
 
             boolean gameOver = engine.isGameOver();
             for (Ship ship : engine.getShipsMap().values()) {
@@ -614,7 +627,7 @@ public class RenderView extends View {
             return;
         }
         String gifName = (type == GameAnimation.TYPE_SPLASH) ? "remou" : "explosion";
-        animationManager.addEffect(new GameAnimation(disp.row, disp.col, type, now, durationMs, createFreshGif(gifName)));
+        animationManager.addEffect(new GameAnimation(disp.row, disp.col, type, now, durationMs, createFreshAnimatedGif(gifName)));
     }
 
     @Override
@@ -716,7 +729,7 @@ public class RenderView extends View {
         }
         if (bottomDashBoard.containsReset(x, y)) {
             engine.newGame();
-            gridFlammeDrawables = new Drawable[engine.getConfig().gridHeight][engine.getConfig().gridWidth];
+            gridFlammeDrawables = new AnimatedGif[engine.getConfig().gridHeight][engine.getConfig().gridWidth];
             revealAllForDebug = false;
             isDetectMineMode = false;
             lastProcessedResult = null;

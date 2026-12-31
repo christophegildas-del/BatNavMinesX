@@ -3,7 +3,7 @@ package com.example.batnavminesx.model;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.drawable.Drawable;
+import com.example.batnavminesx.animation.AnimatedGif;
 
 public class GameAnimation {
     public static final int TYPE_SPLASH = 0;
@@ -15,7 +15,7 @@ public class GameAnimation {
     private final int type;
     private final long startTime;
     private final long durationMs;
-    private final Drawable drawable;
+    private final AnimatedGif animatedGif;
 
     private static final Paint greenFlashPaint = new Paint();
 
@@ -24,13 +24,13 @@ public class GameAnimation {
     }
 
     public GameAnimation(int displayRow, int displayCol, int type,
-                         long startTime, long durationMs, Drawable drawable) {
+                         long startTime, long durationMs, AnimatedGif animatedGif) {
         this.displayRow = displayRow;
         this.displayCol = displayCol;
         this.type = type;
         this.startTime = startTime;
         this.durationMs = durationMs;
-        this.drawable = drawable;
+        this.animatedGif = animatedGif;
     }
 
     public int getDisplayRow() { return displayRow; }
@@ -56,24 +56,13 @@ public class GameAnimation {
             return;
         }
 
-        if (drawable == null) return;
+        if (animatedGif == null) return;
 
         if (type == TYPE_SPLASH) {
             float pad = cellSize * 0.35f;
-            drawable.setBounds(
-                    Math.round(left - pad),
-                    Math.round(top - pad),
-                    Math.round(right + pad),
-                    Math.round(bottom + pad)
-            );
+            animatedGif.draw(canvas, left - pad, top - pad, right + pad, bottom + pad);
         } else {
-            drawable.setBounds(
-                    Math.round(left),
-                    Math.round(top),
-                    Math.round(right),
-                    Math.round(bottom)
-            );
+            animatedGif.draw(canvas, left, top, right, bottom);
         }
-        drawable.draw(canvas);
     }
 }

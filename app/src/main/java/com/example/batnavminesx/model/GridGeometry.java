@@ -16,12 +16,11 @@ public class GridGeometry {
     private float headerMargin;
 
     public void update(int viewW, int viewH, int modelW, int modelH,
-                       float topInset, float bottomInset, float padH, float sidebarW) {
+                       float topBound, float bottomBound, float leftBound, float rightBound) {
         this.modelCols = Math.max(1, modelW);
         this.modelRows = Math.max(1, modelH);
         this.isLandscape = viewW > viewH;
 
-        // Rotation 90° si l'orientation écran ne correspond pas au ratio de la grille
         boolean gridIsWide = this.modelCols > this.modelRows;
         boolean gridIsTall = this.modelRows > this.modelCols;
         this.isRotated = (isLandscape && gridIsTall) || (!isLandscape && gridIsWide);
@@ -34,13 +33,8 @@ public class GridGeometry {
             this.dispCols = this.modelCols;
         }
 
-        float areaLeft = isLandscape ? (sidebarW + padH) : padH;
-        float areaRight = viewW - padH;
-        float areaTop = topInset;
-        float areaBottom = viewH - bottomInset;
-
-        float availW = Math.max(1f, areaRight - areaLeft);
-        float availH = Math.max(1f, areaBottom - areaTop);
+        float availW = Math.max(1f, rightBound - leftBound);
+        float availH = Math.max(1f, bottomBound - topBound);
 
         // Réserve un peu de place pour les titres d'axes (gauche + haut) et la bordure sable
         float approxCell = Math.min(availW / (dispCols + 1.2f), availH / (dispRows + 1.2f));
@@ -58,8 +52,8 @@ public class GridGeometry {
         float totalW = boardW + headerMargin + sandMargin * 2f;
         float totalH = boardH + headerMargin + sandMargin * 2f;
 
-        float boxLeft = areaLeft + (availW - totalW) / 2f;
-        float boxTop = areaTop + (availH - totalH) / 2f;
+        float boxLeft = leftBound + (availW - totalW) / 2f;
+        float boxTop = topBound + (availH - totalH) / 2f;
 
         this.offsetX = boxLeft + headerMargin + sandMargin;
         this.offsetY = boxTop + headerMargin + sandMargin;
