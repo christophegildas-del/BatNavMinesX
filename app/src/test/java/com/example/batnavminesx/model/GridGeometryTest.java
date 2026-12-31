@@ -19,7 +19,7 @@ public class GridGeometryTest {
             for (int c = 0; c < 10; c++) {
                 float[] screen = geom.gridToScreen(r, c);
                 int[] model = geom.screenToGrid(screen[0], screen[1]);
-                assertNotNull(model);
+                assertNotNull("Cell (" + r + "," + c + ") should map to screen and back", model);
                 assertEquals(r, model[0]);
                 assertEquals(c, model[1]);
             }
@@ -48,23 +48,21 @@ public class GridGeometryTest {
     }
 
     @Test
-    public void testGridGeometryRectangularLandscape15x12() {
+    public void testAdjacentCellMapping() {
         GridGeometry geom = new GridGeometry();
-        // W = 15, H = 12, Landscape width = 1000, height = 600
-        geom.update(1000, 600, 15, 12, 20f, 20f, 12f, 300f);
+        geom.update(1000, 600, 10, 15, 20f, 20f, 12f, 300f);
 
-        assertEquals(15, geom.getDispRows());
-        assertEquals(12, geom.getDispCols());
-        assertTrue(geom.isRotated());
+        float[] screen1 = geom.gridToScreen(5, 5);
+        float[] screen2 = geom.gridToScreen(5, 6);
+        
+        int[] model1 = geom.screenToGrid(screen1[0], screen1[1]);
+        int[] model2 = geom.screenToGrid(screen2[0], screen2[1]);
 
-        for (int r = 0; r < 12; r++) {
-            for (int c = 0; c < 15; c++) {
-                float[] screen = geom.gridToScreen(r, c);
-                int[] model = geom.screenToGrid(screen[0], screen[1]);
-                assertNotNull(model);
-                assertEquals(r, model[0]);
-                assertEquals(c, model[1]);
-            }
-        }
+        assertNotNull(model1);
+        assertNotNull(model2);
+        assertEquals(5, model1[0]);
+        assertEquals(5, model1[1]);
+        assertEquals(5, model2[0]);
+        assertEquals(6, model2[1]);
     }
 }

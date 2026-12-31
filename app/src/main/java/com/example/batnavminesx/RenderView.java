@@ -10,12 +10,15 @@ import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
 import com.example.batnavminesx.animation.GameAnimationManager;
 import com.example.batnavminesx.audio.SoundManager;
+import com.example.batnavminesx.model.Cell;
+import com.example.batnavminesx.model.Fire;
 import com.example.batnavminesx.model.GameAnimation;
 import com.example.batnavminesx.model.GridGeometry;
 import com.example.batnavminesx.model.Ship;
@@ -544,8 +547,19 @@ public class RenderView extends View {
             gridFlammeDrawables = new Drawable[H][W];
         }
 
-        float row2Top = h - bottomInset - btnHeight;
-        float row2Bottom = row2Top + btnHeight;
+        float row1Top, row1Bottom, row2Top, row2Bottom;
+        if (isLandscape) {
+            float cTop = consoleRect.top + dp(6f);
+            row1Top = cTop;
+            row1Bottom = row1Top + btnHeight;
+            row2Top = isSolo ? row1Top : (row1Bottom + dp(4f));
+            row2Bottom = row2Top + btnHeight;
+        } else {
+            row2Top = h - bottomInset - btnHeight;
+            row2Bottom = row2Top + btnHeight;
+            row1Top = h - bottomInset - footerHeight + dp(6f);
+            row1Bottom = row1Top + btnHeight;
+        }
         float maxBoundsW = isLandscape ? Math.min(dp(320f), w * 0.36f) : w;
 
         boolean hasMines = (engine != null && engine.getConfig().numMines > 0);
@@ -561,8 +575,8 @@ public class RenderView extends View {
             btnReset.set(padH, row2Top, maxBoundsW - padH, row2Bottom);
         } else {
             if (!isSolo) {
-                float row1Top = h - bottomInset - footerHeight + dp(6f);
-                float row1Bottom = row1Top + btnHeight;
+                row1Top = isLandscape ? (consoleRect.top + dp(6f)) : (h - bottomInset - footerHeight + dp(6f));
+                row1Bottom = row1Top + btnHeight;
                 float midX = padH + (maxBoundsW - 2 * padH) / 2f;
                 float halfGap = dp(4f);
                 btnReplay.set(padH, row1Top, midX - halfGap, row1Bottom);
@@ -864,15 +878,18 @@ public class RenderView extends View {
             }
         }
 
+        if (cellSize <= 0 && getWidth() > 0 && getHeight() > 0) {
+            recomputeLayout(getWidth(), getHeight());
+        }
         if (cellSize <= 0) return;
 
-        // --- 1. Rendu du fond du plateau avec bordure/texture sable et ocean.gif ---
-        int cols = engine.getConfig().gridWidth;
-        int rows = engine.getConfig().gridHeight;
+        GridGeometry geom = engine.getBoard().getGrid().getGeometry();
+        int dispRows = geom.getDispRows();
+        int dispCols = geom.getDispCols();
         float boardLeft = offsetX;
         float boardTop = offsetY;
-        float boardRight = offsetX + cols * cellSize;
-        float boardBottom = offsetY + rows * cellSize;
+        float boardRight = offsetX + dispCols * cellSize;
+        float boardBottom = offsetY + dispRows * cellSize;
 
         // Sand background around ocean grid
         float sandMargin = Math.max(dp(10f), cellSize * 0.28f);
@@ -907,68 +924,24 @@ public class RenderView extends View {
             canvas.drawRect(tempRect, waterRevealedPaint);
         }
 
-        // Quadrillage
-
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                float left = offsetX + c * cellSize;
-                float top = offsetY + r * cellSize;
+        // --- Quadrillage et Contenu des Cases (Itération sur l'espace d'affichage dr, dc) ---
+        for (int dr = 0; dr < dispRows; dr++) {
+            for (int dc = 0; dc < dispCols; dc++) {
+                float left = offsetX + dc * cellSize;
+                float top = offsetY + dr * cellSize;
                 float right = left + cellSize;
                 float bottom = top + cellSize;
+                float cx = left + cellSize / 2f;
+                float cy = top + cellSize / 2f;
+
+                int r = geom.getModelRow(dr, dc);
+                int c = geom.getModelCol(dr, dc);
 
                 canvas.drawRect(left, top, right, bottom, gridLinePaint);
-            }
-        }
 
-        // --- 2. Rendu des Bateaux avec leurs GIF ---
-        // Le bateau s'affiche UNIQUEMENT s'il est coulé (normalement), ou si revealAllForDebug / fin de partie
-        for (Ship ship : engine.getShipsMap().values()) {
-            boolean isSunk = engine.isShipSunkAt(ship.startRow, ship.startCol);
-            boolean isShipVisible = revealAllForDebug || engine.isGameOver() || isSunk;
-
-            if (isShipVisible) {
-                float m = cellSize * 0.05f;
-                float sLeft = offsetX + ship.startCol * cellSize + m;
-                float sTop = offsetY + ship.startRow * cellSize + m;
-                float sRight = offsetX + (ship.startCol + (ship.horizontal ? ship.length : 1)) * cellSize - m;
-                float sBottom = offsetY + (ship.startRow + (ship.horizontal ? 1 : ship.length)) * cellSize - m;
-
-                Drawable gif = getShipGifDrawable(ship.length, ship.horizontal);
-
-                canvas.save();
-                if (ship.reversed) {
-                    float cx = (sLeft + sRight) / 2f;
-                    float cy = (sTop + sBottom) / 2f;
-                    if (ship.horizontal) {
-                        canvas.scale(-1f, 1f, cx, cy);
-                    } else {
-                        canvas.scale(1f, -1f, cx, cy);
-                    }
-                }
-
-                if (gif != null) {
-                    gif.setBounds((int) sLeft, (int) sTop, (int) sRight, (int) sBottom);
-                    gif.draw(canvas);
-                } else {
-                    tempRect.set(sLeft, sTop, sRight, sBottom);
-                    canvas.drawRoundRect(tempRect, cellSize * 0.2f, cellSize * 0.2f, shipPaint);
-                }
-                canvas.restore();
-            }
-        }
-
-        // --- 3. Rendu des Mines, Touchés (Flamme.gif sur fond carbonisé), Effets Éphémères et Nombres Adjacents ---
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
                 boolean isRev = engine.isRevealed(r, c);
                 if (isRev || revealAllForDebug || engine.isGameOver()) {
                     int val = engine.getCell(r, c);
-                    float left = offsetX + c * cellSize;
-                    float top = offsetY + r * cellSize;
-                    float right = left + cellSize;
-                    float bottom = top + cellSize;
-                    float cx = left + cellSize / 2f;
-                    float cy = top + cellSize / 2f;
 
                     if (val == GameEngine.MINE) {
                         float spike = cellSize * 0.35f;
@@ -1008,6 +981,65 @@ public class RenderView extends View {
                         }
                     }
                 }
+            }
+        }
+
+        // --- Rendu des Bateaux avec leurs GIF ---
+        for (Ship ship : engine.getShipsMap().values()) {
+            boolean isSunk = engine.isShipSunkAt(ship.startRow, ship.startCol);
+            boolean isShipVisible = revealAllForDebug || engine.isGameOver() || isSunk;
+
+            if (isShipVisible) {
+                int minDr = Integer.MAX_VALUE;
+                int maxDr = Integer.MIN_VALUE;
+                int minDc = Integer.MAX_VALUE;
+                int maxDc = Integer.MIN_VALUE;
+
+                for (Cell sc : ship.getOccupiedCells()) {
+                    int sr = sc.getRow();
+                    int scol = sc.getCol();
+                    int dr, dc;
+                    if (!geom.isRotated()) {
+                        dr = sr;
+                        dc = scol;
+                    } else {
+                        dr = scol;
+                        dc = sr;
+                    }
+                    if (dr < minDr) minDr = dr;
+                    if (dr > maxDr) maxDr = dr;
+                    if (dc < minDc) minDc = dc;
+                    if (dc > maxDc) maxDc = dc;
+                }
+
+                float m = cellSize * 0.05f;
+                float sLeft = offsetX + minDc * cellSize + m;
+                float sTop = offsetY + minDr * cellSize + m;
+                float sRight = offsetX + (maxDc + 1) * cellSize - m;
+                float sBottom = offsetY + (maxDr + 1) * cellSize - m;
+
+                boolean drawHorizontal = (geom.isRotated() != ship.horizontal);
+                Drawable gif = getShipGifDrawable(ship.length, drawHorizontal);
+
+                canvas.save();
+                if (ship.reversed) {
+                    float cx = (sLeft + sRight) / 2f;
+                    float cy = (sTop + sBottom) / 2f;
+                    if (drawHorizontal) {
+                        canvas.scale(-1f, 1f, cx, cy);
+                    } else {
+                        canvas.scale(1f, -1f, cx, cy);
+                    }
+                }
+
+                if (gif != null) {
+                    gif.setBounds((int) sLeft, (int) sTop, (int) sRight, (int) sBottom);
+                    gif.draw(canvas);
+                } else {
+                    tempRect.set(sLeft, sTop, sRight, sBottom);
+                    canvas.drawRoundRect(tempRect, cellSize * 0.2f, cellSize * 0.2f, shipPaint);
+                }
+                canvas.restore();
             }
         }
 
@@ -1345,12 +1377,11 @@ public class RenderView extends View {
             touchDownCol = -1;
 
             if (engine != null && cellSize > 0) {
-                int n = engine.getConfig().gridSize;
-                int c = (int) ((x - offsetX) / cellSize);
-                int r = (int) ((y - offsetY) / cellSize);
-                if (r >= 0 && r < n && c >= 0 && c < n) {
-                    touchDownRow = r;
-                    touchDownCol = c;
+                GridGeometry geom = engine.getBoard().getGrid().getGeometry();
+                int[] rc = geom.screenToGrid(x, y);
+                if (rc != null) {
+                    touchDownRow = rc[0];
+                    touchDownCol = rc[1];
                     longPressHandler.removeCallbacks(longPressRunnable);
                     longPressHandler.postDelayed(longPressRunnable, 450L);
                 }
@@ -1446,35 +1477,38 @@ public class RenderView extends View {
                 return true;
             }
 
-            int gw = engine.getConfig().gridWidth;
-            int gh = engine.getConfig().gridHeight;
-            int col = (int) ((x - offsetX) / cellSize);
-            int row = (int) ((y - offsetY) / cellSize);
-            if (row >= 0 && row < gh && col >= 0 && col < gw) {
-                if (localIdx >= 0 && engine.getCurrentPlayer() != localIdx) {
-                    Toast.makeText(getContext(), "C'est le tour de " + engine.getConfig().playerNames[engine.getCurrentPlayer()] + " !", Toast.LENGTH_SHORT).show();
+            if (engine != null) {
+                GridGeometry geom = engine.getBoard().getGrid().getGeometry();
+                int[] rc = geom.screenToGrid(x, y);
+                if (rc != null) {
+                    int row = rc[0];
+                    int col = rc[1];
+                    if (localIdx >= 0 && engine.getCurrentPlayer() != localIdx) {
+                        Toast.makeText(getContext(), "C'est le tour de " + engine.getConfig().playerNames[engine.getCurrentPlayer()] + " !", Toast.LENGTH_SHORT).show();
+                        return true;
+                    }
+                    Fire fire = new Fire(row, col);
+                    GameEngine.ShotResult res;
+                    if (isDetectMineMode) {
+                        res = fire.executeDetectMine(engine);
+                        isDetectMineMode = false;
+                        if (res != null && res.outcome != GameEngine.Outcome.ALREADY_REVEALED) {
+                            saveStats();
+                            if (viewModel != null) viewModel.sendDetectMine(row, col);
+                        }
+                    } else {
+                        res = fire.executeShoot(engine);
+                        if (res != null && res.outcome != GameEngine.Outcome.ALREADY_REVEALED) {
+                            saveStats();
+                            if (viewModel != null) viewModel.sendShoot(row, col);
+                        }
+                    }
+                    if (engine.isGameOver()) {
+                        recomputeLayout(getWidth(), getHeight());
+                    }
+                    invalidate();
                     return true;
                 }
-                GameEngine.ShotResult res;
-                if (isDetectMineMode) {
-                    res = engine.detectMine(row, col);
-                    isDetectMineMode = false;
-                    if (res != null && res.outcome != GameEngine.Outcome.ALREADY_REVEALED) {
-                        saveStats();
-                        if (viewModel != null) viewModel.sendDetectMine(row, col);
-                    }
-                } else {
-                    res = engine.shoot(row, col);
-                    if (res != null && res.outcome != GameEngine.Outcome.ALREADY_REVEALED) {
-                        saveStats();
-                        if (viewModel != null) viewModel.sendShoot(row, col);
-                    }
-                }
-                if (engine.isGameOver()) {
-                    recomputeLayout(getWidth(), getHeight());
-                }
-                invalidate();
-                return true;
             }
         }
         return super.onTouchEvent(event);

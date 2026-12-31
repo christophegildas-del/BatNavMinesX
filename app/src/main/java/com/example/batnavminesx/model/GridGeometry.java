@@ -18,13 +18,25 @@ public class GridGeometry {
         this.isLandscape = (w > h);
 
         if (isLandscape) {
-            this.dispRows = W;
-            this.dispCols = H;
-            this.isRotated = (W != H);
+            if (H > W) {
+                this.dispRows = W;
+                this.dispCols = H;
+                this.isRotated = true;
+            } else {
+                this.dispRows = H;
+                this.dispCols = W;
+                this.isRotated = false;
+            }
         } else {
-            this.dispRows = H;
-            this.dispCols = W;
-            this.isRotated = false;
+            if (H < W) {
+                this.dispRows = W;
+                this.dispCols = H;
+                this.isRotated = true;
+            } else {
+                this.dispRows = H;
+                this.dispCols = W;
+                this.isRotated = false;
+            }
         }
 
         float gridAreaLeft = isLandscape ? (sidebarW + padH) : padH;
