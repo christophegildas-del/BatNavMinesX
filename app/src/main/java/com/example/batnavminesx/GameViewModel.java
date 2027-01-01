@@ -11,19 +11,30 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.batnavminesx.bluetooth.BluetoothManagerService;
-import com.example.batnavminesx.model.Cell;
 import com.example.batnavminesx.model.GameParams;
+import com.example.batnavminesx.network.FirebaseRoomService;
+import com.example.batnavminesx.network.NetworkTransport;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 public class GameViewModel extends ViewModel {
-    private static final String TAG = "BT_SYNC";
+    private static final String TAG = "NET_SYNC";
+
+    // Remplace par l'URL de ta base Firebase Realtime Database
+    private static final String FIREBASE_DB_URL =
+            "https://batnavminesx-default-rtdb.europe-west1.firebasedatabase.app";
+
+    public enum TransportMode {
+        LOCAL,
+        BLUETOOTH,
+        FIREBASE
+    }
 
     private final MutableLiveData<Long> configVersion = new MutableLiveData<>(0L);
-    private final MutableLiveData<Integer> bluetoothState = new MutableLiveData<>(BluetoothManagerService.STATE_NONE);
-    private final MutableLiveData<String> bluetoothError = new MutableLiveData<>(null);
+    private final MutableLiveData<Integer> connectionState = new MutableLiveData<>(NetworkTransport.STATE_NONE);
+    private final MutableLiveData<String> connectionError = new MutableLiveData<>(null);
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private GameEngine engine;
@@ -32,7 +43,11 @@ public class GameViewModel extends ViewModel {
     private boolean hasPendingRemoteConfig = false;
 
     private final BluetoothManagerService bluetoothService = new BluetoothManagerService();
-    private boolean isBluetoothMode = false;
+    private final FirebaseRoomService firebaseRoomService = new FirebaseRoomService(FIREBASE_DB_URL);
+    private final NetworkTransport bluetoothTransportAdapter;
+
+    private NetworkTransport activeTransport = null;
+    private TransportMode transportMode = TransportMode.LOCAL;
     private int localPlayerIndex = -1; // -1 = local, 0 = Hôte (J1), 1 = Client (J2)
 
     public interface BluetoothUiListener {
@@ -43,90 +58,207 @@ public class GameViewModel extends ViewModel {
 
     private BluetoothUiListener uiListener;
 
+    private final NetworkTransport.Listener sharedTransportListener = new NetworkTransport.Listener() {
+        @Override
+        public void onStateChanged(int state) {
+            Log.d(TAG, "onStateChanged mode=" + transportMode + " state=" + state + " role=" + localPlayerIndex);
+            connectionState.setValue(state);
+            if (uiListener != null) {
+                uiListener.onStateChanged(state);
+            }
+            notifyConfigUpdated();
+        }
+
+        @Override
+        public void onPeerConnected(String peerName) {
+            Log.d(TAG, "onPeerConnected mode=" + transportMode + " peer=" + peerName + " role=" + localPlayerIndex);
+            if (localPlayerIndex == 0 && engine != null) {
+                sendConfig(engine.getCurrentSeed());
+            }
+            if (uiListener != null) {
+                uiListener.onDeviceConnected(peerName);
+            }
+            notifyConfigUpdated();
+        }
+
+        @Override
+        public void onMessageReceived(String message) {
+            handleRemoteMessage(message);
+        }
+
+        @Override
+        public void onError(String errorMessage) {
+            Log.e(TAG, "onError mode=" + transportMode + " msg=" + errorMessage);
+            connectionError.setValue(errorMessage);
+            if (uiListener != null) {
+                uiListener.onError(errorMessage);
+            }
+            notifyConfigUpdated();
+        }
+    };
+
     public GameViewModel() {
-        bluetoothService.setListener(new BluetoothManagerService.BluetoothEventListener() {
+        // Adapte BluetoothManagerService vers NetworkTransport sans modifier BluetoothManagerService
+        bluetoothTransportAdapter = new NetworkTransport() {
             @Override
-            public void onStateChanged(int state) {
-                Log.d(TAG, "onStateChanged state=" + state + " role=" + localPlayerIndex);
-                bluetoothState.setValue(state);
-                if (uiListener != null) {
-                    uiListener.onStateChanged(state);
+            public void setListener(Listener listener) {
+                if (listener == null) {
+                    bluetoothService.setListener(null);
+                    return;
                 }
-                notifyConfigUpdated();
+                bluetoothService.setListener(new BluetoothManagerService.BluetoothEventListener() {
+                    @Override
+                    public void onStateChanged(int state) {
+                        listener.onStateChanged(state);
+                    }
+
+                    @Override
+                    public void onDeviceConnected(String deviceName) {
+                        listener.onPeerConnected(deviceName);
+                    }
+
+                    @Override
+                    public void onMessageReceived(String message) {
+                        listener.onMessageReceived(message);
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        listener.onError(errorMessage);
+                    }
+                });
             }
 
             @Override
-            public void onDeviceConnected(String deviceName) {
-                Log.d(TAG, "onDeviceConnected device=" + deviceName + " role=" + localPlayerIndex);
-                if (localPlayerIndex == 0 && engine != null) {
-                    sendConfig(engine.getCurrentSeed());
-                }
-                if (uiListener != null) {
-                    uiListener.onDeviceConnected(deviceName);
-                }
-                notifyConfigUpdated();
+            public int getState() {
+                return bluetoothService.getState();
             }
 
             @Override
-            public void onMessageReceived(String message) {
-                handleBluetoothMessage(message);
+            public void sendMessage(String message) {
+                bluetoothService.sendMessage(message);
             }
 
             @Override
-            public void onError(String errorMessage) {
-                Log.e(TAG, "onError msg=" + errorMessage + " role=" + localPlayerIndex);
-                bluetoothError.setValue(errorMessage);
-                if (uiListener != null) {
-                    uiListener.onError(errorMessage);
-                }
-                notifyConfigUpdated();
+            public void stop() {
+                bluetoothService.stop();
             }
-        });
+        };
+
+        bluetoothTransportAdapter.setListener(sharedTransportListener);
+        firebaseRoomService.setListener(sharedTransportListener);
     }
+
+    // --- Gestion du transport (Local / Bluetooth / Firebase) ---
+
+    public TransportMode getTransportMode() {
+        return transportMode;
+    }
+
+    public boolean isRemoteMode() {
+        return transportMode != TransportMode.LOCAL;
+    }
+
+    public boolean isBluetoothMode() {
+        return transportMode == TransportMode.BLUETOOTH;
+    }
+
+    public boolean isOnlineMode() {
+        return transportMode == TransportMode.FIREBASE;
+    }
+
+    public void setBluetoothMode(boolean isBt) {
+        if (isBt) {
+            switchTransport(TransportMode.BLUETOOTH);
+        } else if (transportMode == TransportMode.BLUETOOTH) {
+            switchTransport(TransportMode.LOCAL);
+        }
+    }
+
+    public void startOnlineHost(FirebaseRoomService.RoomCreatedCallback callback) {
+        switchTransport(TransportMode.FIREBASE);
+        localPlayerIndex = 0;
+        firebaseRoomService.createRoom(callback);
+    }
+
+    public void joinOnlineRoom(String roomCode) {
+        switchTransport(TransportMode.FIREBASE);
+        localPlayerIndex = 1;
+        firebaseRoomService.joinRoom(roomCode);
+    }
+
+    public void disconnectRemote() {
+        switchTransport(TransportMode.LOCAL);
+    }
+
+    public String getCurrentRoomCode() {
+        return firebaseRoomService.getCurrentRoomCode();
+    }
+
+    private void switchTransport(TransportMode newMode) {
+        if (this.transportMode == newMode) return;
+
+        if (activeTransport != null) {
+            activeTransport.stop();
+        }
+
+        this.transportMode = newMode;
+        if (newMode == TransportMode.BLUETOOTH) {
+            activeTransport = bluetoothTransportAdapter;
+        } else if (newMode == TransportMode.FIREBASE) {
+            activeTransport = firebaseRoomService;
+        } else {
+            activeTransport = null;
+            localPlayerIndex = -1;
+            remoteSessionConfig = null;
+            hasPendingRemoteConfig = false;
+            pendingRemoteSeed = -1L;
+        }
+    }
+
+    private boolean isConnected() {
+        return activeTransport != null && activeTransport.getState() == NetworkTransport.STATE_CONNECTED;
+    }
+
+    // --- Listeners & LiveData ---
 
     public void setBluetoothUiListener(BluetoothUiListener listener) {
         this.uiListener = listener;
     }
 
     public LiveData<Integer> getBluetoothState() {
-        return bluetoothState;
+        return connectionState;
     }
 
     public LiveData<String> getBluetoothError() {
-        return bluetoothError;
+        return connectionError;
     }
 
-    private String describeCell(int r, int c) {
-        if (engine == null) return "engine=null";
-        try {
-            if (engine.getBoard() == null || engine.getBoard().getGrid() == null) return "grid=null";
-            Cell cell = engine.getBoard().getGrid().getCell(r, c);
-            if (cell == null) return "cell=null";
-            return "type=" + cell.getType()
-                    + ",revealed=" + cell.isRevealed()
-                    + ",artId=" + cell.getArtifactId();
-        } catch (Throwable t) {
-            return "err=" + t.getMessage();
-        }
+    public BluetoothManagerService getBluetoothService() {
+        return bluetoothService;
     }
 
-    private String describeEngineState() {
-        if (engine == null) return "engine=null";
-        try {
-            GameConfig cfg = engine.getConfig();
-            String dims = (cfg != null) ? (cfg.gridWidth + "x" + cfg.gridHeight) : "?";
-            return "seed=" + engine.getCurrentSeed()
-                    + ",player=" + engine.getCurrentPlayer()
-                    + ",dims=" + dims
-                    + ",lastRes=" + engine.getLastResult();
-        } catch (Throwable t) {
-            return "stateErr=" + t.getMessage();
-        }
+    public FirebaseRoomService getFirebaseRoomService() {
+        return firebaseRoomService;
     }
 
-    private void handleBluetoothMessage(String message) {
+    public int getLocalPlayerIndex() {
+        return isRemoteMode() ? localPlayerIndex : -1;
+    }
+
+    public void setLocalPlayerIndex(int index) {
+        this.localPlayerIndex = index;
+    }
+
+    public LiveData<Long> getConfigVersion() {
+        return configVersion;
+    }
+
+    // --- Réception des messages réseau ---
+
+    private void handleRemoteMessage(String message) {
         if (message == null || message.trim().isEmpty()) return;
-        Log.d(TAG, "RX role=" + localPlayerIndex + " raw=" + message);
+        Log.d(TAG, "RX mode=" + transportMode + " role=" + localPlayerIndex + " raw=" + message);
         try {
             JSONObject obj = new JSONObject(message);
             String action = obj.optString("action", "");
@@ -138,10 +270,7 @@ public class GameViewModel extends ViewModel {
                     String p2 = obj.optString("p2", "Joueur 2");
                     JSONObject paramsObj = obj.optJSONObject("params");
                     JSONArray colorsArr = obj.optJSONArray("colors");
-                    Log.d(TAG, "RX CONFIG seed=" + seed + " p1=" + p1 + " p2=" + p2
-                            + " params=" + (paramsObj != null ? paramsObj.toString() : "null"));
                     applyRemoteConfig(seed, p1, p2, paramsObj, colorsArr);
-                    Log.d(TAG, "AFTER CONFIG " + describeEngineState());
                     break;
                 }
 
@@ -151,7 +280,6 @@ public class GameViewModel extends ViewModel {
                     if (engine != null) {
                         engine.newGame(seed);
                     }
-                    Log.d(TAG, "RX " + action + " seed=" + seed + " -> " + describeEngineState());
                     notifyConfigUpdated();
                     break;
                 }
@@ -159,13 +287,9 @@ public class GameViewModel extends ViewModel {
                 case "SHOOT": {
                     int r = obj.optInt("r", -1);
                     int c = obj.optInt("c", -1);
-                    String before = describeCell(r, c);
                     if (engine != null && r >= 0 && c >= 0) {
                         engine.shoot(r, c);
                     }
-                    String after = describeCell(r, c);
-                    Log.d(TAG, "RX SHOOT (" + r + "," + c + ") role=" + localPlayerIndex
-                            + " before=[" + before + "] after=[" + after + "] " + describeEngineState());
                     notifyConfigUpdated();
                     break;
                 }
@@ -174,7 +298,6 @@ public class GameViewModel extends ViewModel {
                     if (engine != null) {
                         engine.useReserveToReplay();
                     }
-                    Log.d(TAG, "RX REPLAY -> " + describeEngineState());
                     notifyConfigUpdated();
                     break;
                 }
@@ -183,7 +306,6 @@ public class GameViewModel extends ViewModel {
                     if (engine != null) {
                         engine.endTurn();
                     }
-                    Log.d(TAG, "RX END_TURN -> " + describeEngineState());
                     notifyConfigUpdated();
                     break;
                 }
@@ -192,7 +314,6 @@ public class GameViewModel extends ViewModel {
                     if (engine != null) {
                         engine.executeDiscovery();
                     }
-                    Log.d(TAG, "RX DISCOVERY -> " + describeEngineState());
                     notifyConfigUpdated();
                     break;
                 }
@@ -200,13 +321,9 @@ public class GameViewModel extends ViewModel {
                 case "DETECT_MINE": {
                     int r = obj.optInt("r", -1);
                     int c = obj.optInt("c", -1);
-                    String before = describeCell(r, c);
                     if (engine != null && r >= 0 && c >= 0) {
                         engine.detectMine(r, c);
                     }
-                    String after = describeCell(r, c);
-                    Log.d(TAG, "RX DETECT_MINE (" + r + "," + c + ") role=" + localPlayerIndex
-                            + " before=[" + before + "] after=[" + after + "] " + describeEngineState());
                     notifyConfigUpdated();
                     break;
                 }
@@ -250,20 +367,17 @@ public class GameViewModel extends ViewModel {
             sessionCfg.playerColors = new int[]{base.playerColors[0], base.playerColors[1]};
         }
 
+        // Strictement en mémoire pour la session (aucun appel à save())
         this.remoteSessionConfig = sessionCfg;
         this.pendingRemoteSeed = seed;
         this.hasPendingRemoteConfig = true;
 
         this.engine = new GameEngine(sessionCfg);
         this.engine.newGame(seed);
-        Log.d(TAG, "applyRemoteConfig memory-only dims=" + sessionCfg.gridWidth + "x" + sessionCfg.gridHeight
-                + " seed=" + seed + " names=" + safeP1 + "/" + safeP2);
         notifyConfigUpdated();
     }
 
-    public LiveData<Long> getConfigVersion() {
-        return configVersion;
-    }
+    // --- Cycle de vie du moteur ---
 
     public synchronized GameEngine getEngine(Context context) {
         if (engine == null) {
@@ -277,18 +391,16 @@ public class GameViewModel extends ViewModel {
                 hasPendingRemoteConfig = false;
                 pendingRemoteSeed = -1L;
             }
-            Log.d(TAG, "getEngine created -> " + describeEngineState());
         }
         return engine;
     }
 
     public synchronized void reloadGame(Context context) {
-        if (isBluetoothMode && localPlayerIndex == 1 && remoteSessionConfig != null) {
+        if (isRemoteMode() && localPlayerIndex == 1 && remoteSessionConfig != null) {
             engine = new GameEngine(remoteSessionConfig);
             if (pendingRemoteSeed != -1L) {
                 engine.newGame(pendingRemoteSeed);
             }
-            Log.d(TAG, "reloadGame client kept remote session -> " + describeEngineState());
             notifyConfigUpdated();
             return;
         }
@@ -300,114 +412,72 @@ public class GameViewModel extends ViewModel {
         GameConfig cfg = GameConfig.load(context);
         engine = new GameEngine(cfg);
         engine.loadDailyStats(StatsStorage.load(context));
-        Log.d(TAG, "reloadGame local -> " + describeEngineState());
         notifyConfigUpdated();
 
-        if (isBluetoothMode && localPlayerIndex == 0
-                && bluetoothService.getState() == BluetoothManagerService.STATE_CONNECTED) {
+        if (isRemoteMode() && localPlayerIndex == 0 && isConnected()) {
             sendConfig(engine.getCurrentSeed());
         }
     }
 
-    public BluetoothManagerService getBluetoothService() {
-        return bluetoothService;
-    }
-
-    public boolean isBluetoothMode() {
-        return isBluetoothMode;
-    }
-
-    public void setBluetoothMode(boolean isBt) {
-        this.isBluetoothMode = isBt;
-        if (!isBt) {
-            remoteSessionConfig = null;
-            hasPendingRemoteConfig = false;
-            pendingRemoteSeed = -1L;
-            bluetoothService.stop();
-            localPlayerIndex = -1;
-        }
-    }
-
-    public int getLocalPlayerIndex() {
-        return isBluetoothMode ? localPlayerIndex : -1;
-    }
-
-    public void setLocalPlayerIndex(int index) {
-        this.localPlayerIndex = index;
-    }
+    // --- Envoi des coups via activeTransport ---
 
     public void sendShoot(int r, int c) {
-        if (isBluetoothMode && bluetoothService.getState() == BluetoothManagerService.STATE_CONNECTED) {
-            try {
-                JSONObject obj = new JSONObject();
-                obj.put("action", "SHOOT");
-                obj.put("r", r);
-                obj.put("c", c);
-                String payload = obj.toString();
-                Log.d(TAG, "TX SHOOT (" + r + "," + c + ") role=" + localPlayerIndex
-                        + " cell=[" + describeCell(r, c) + "] " + describeEngineState());
-                bluetoothService.sendMessage(payload);
-            } catch (JSONException ignored) {}
-        }
+        if (!isConnected()) return;
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("action", "SHOOT");
+            obj.put("r", r);
+            obj.put("c", c);
+            activeTransport.sendMessage(obj.toString());
+        } catch (JSONException ignored) {}
     }
 
     public void sendReplay() {
-        if (isBluetoothMode && bluetoothService.getState() == BluetoothManagerService.STATE_CONNECTED) {
-            try {
-                JSONObject obj = new JSONObject();
-                obj.put("action", "REPLAY");
-                Log.d(TAG, "TX REPLAY role=" + localPlayerIndex + " " + describeEngineState());
-                bluetoothService.sendMessage(obj.toString());
-            } catch (JSONException ignored) {}
-        }
+        if (!isConnected()) return;
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("action", "REPLAY");
+            activeTransport.sendMessage(obj.toString());
+        } catch (JSONException ignored) {}
     }
 
     public void sendEndTurn() {
-        if (isBluetoothMode && bluetoothService.getState() == BluetoothManagerService.STATE_CONNECTED) {
-            try {
-                JSONObject obj = new JSONObject();
-                obj.put("action", "END_TURN");
-                Log.d(TAG, "TX END_TURN role=" + localPlayerIndex + " " + describeEngineState());
-                bluetoothService.sendMessage(obj.toString());
-            } catch (JSONException ignored) {}
-        }
+        if (!isConnected()) return;
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("action", "END_TURN");
+            activeTransport.sendMessage(obj.toString());
+        } catch (JSONException ignored) {}
     }
 
     public void sendDiscovery() {
-        if (isBluetoothMode && bluetoothService.getState() == BluetoothManagerService.STATE_CONNECTED) {
-            try {
-                JSONObject obj = new JSONObject();
-                obj.put("action", "DISCOVERY");
-                Log.d(TAG, "TX DISCOVERY role=" + localPlayerIndex + " " + describeEngineState());
-                bluetoothService.sendMessage(obj.toString());
-            } catch (JSONException ignored) {}
-        }
+        if (!isConnected()) return;
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("action", "DISCOVERY");
+            activeTransport.sendMessage(obj.toString());
+        } catch (JSONException ignored) {}
     }
 
     public void sendDetectMine(int r, int c) {
-        if (isBluetoothMode && bluetoothService.getState() == BluetoothManagerService.STATE_CONNECTED) {
-            try {
-                JSONObject obj = new JSONObject();
-                obj.put("action", "DETECT_MINE");
-                obj.put("r", r);
-                obj.put("c", c);
-                String payload = obj.toString();
-                Log.d(TAG, "TX DETECT_MINE (" + r + "," + c + ") role=" + localPlayerIndex
-                        + " cell=[" + describeCell(r, c) + "] " + describeEngineState());
-                bluetoothService.sendMessage(payload);
-            } catch (JSONException ignored) {}
-        }
+        if (!isConnected()) return;
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("action", "DETECT_MINE");
+            obj.put("r", r);
+            obj.put("c", c);
+            activeTransport.sendMessage(obj.toString());
+        } catch (JSONException ignored) {}
     }
 
     public void sendNewGame(long seed) {
-        if (isBluetoothMode && localPlayerIndex == 0
-                && bluetoothService.getState() == BluetoothManagerService.STATE_CONNECTED) {
+        if (isRemoteMode() && localPlayerIndex == 0 && isConnected()) {
             sendConfig(seed);
         }
     }
 
     private void sendConfig(long seed) {
-        if (engine == null) return;
+        if (engine == null || !isConnected()) return;
         try {
             GameConfig cfg = engine.getConfig();
             cfg.syncParamsFromFields();
@@ -422,22 +492,18 @@ public class GameViewModel extends ViewModel {
                 for (int col : cfg.playerColors) colorsArr.put(col);
             }
             obj.put("colors", colorsArr);
-            String payload = obj.toString();
-            Log.d(TAG, "TX CONFIG seed=" + seed + " dims=" + cfg.gridWidth + "x" + cfg.gridHeight + " raw=" + payload);
-            bluetoothService.sendMessage(payload);
+            activeTransport.sendMessage(obj.toString());
         } catch (JSONException ignored) {}
     }
 
     public void sendStartGame(long seed) {
-        if (isBluetoothMode && bluetoothService.getState() == BluetoothManagerService.STATE_CONNECTED) {
-            try {
-                JSONObject obj = new JSONObject();
-                obj.put("action", "START_GAME");
-                obj.put("seed", seed);
-                Log.d(TAG, "TX START_GAME seed=" + seed + " role=" + localPlayerIndex);
-                bluetoothService.sendMessage(obj.toString());
-            } catch (JSONException ignored) {}
-        }
+        if (!isConnected()) return;
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("action", "START_GAME");
+            obj.put("seed", seed);
+            activeTransport.sendMessage(obj.toString());
+        } catch (JSONException ignored) {}
     }
 
     public void notifyConfigUpdated() {
@@ -454,5 +520,6 @@ public class GameViewModel extends ViewModel {
     protected void onCleared() {
         super.onCleared();
         bluetoothService.stop();
+        firebaseRoomService.stop();
     }
 }

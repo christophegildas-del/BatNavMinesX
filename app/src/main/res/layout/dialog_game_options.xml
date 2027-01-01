@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="⚙️ Options &amp; Mode de Jeu"
+            android:text="@string/dialog_options_title"
             android:textColor="#0284C7"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -30,14 +30,14 @@
                 android:id="@+id/dialog_rb_mode_solo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="1 Joueur (Solo)"
+                android:text="@string/mode_solo"
                 android:textColor="#000000" />
 
             <RadioButton
                 android:id="@+id/dialog_rb_mode_pass"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="2 Joueurs (Passe &amp; Joue)"
+                android:text="@string/mode_pass"
                 android:textColor="#000000"
                 android:checked="true" />
 
@@ -45,7 +45,14 @@
                 android:id="@+id/dialog_rb_mode_bluetooth"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="2 Téléphones (Bluetooth)"
+                android:text="@string/mode_bluetooth"
+                android:textColor="#000000" />
+
+            <RadioButton
+                android:id="@+id/dialog_rb_mode_online"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mode_online"
                 android:textColor="#000000" />
         </RadioGroup>
 
@@ -62,7 +69,7 @@
                 android:id="@+id/dialog_tv_bt_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Statut : ⚪ Déconnecté"
+                android:text="@string/status_disconnected"
                 android:textColor="#000000"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -71,6 +78,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
+                style="?android:attr/buttonBarStyle"
                 android:layout_marginTop="8dp">
 
                 <Button
@@ -79,7 +87,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="4dp"
-                    android:text="Hôte (J1)" />
+                    style="?android:attr/buttonBarButtonStyle"
+                    android:text="@string/bt_host_j1" />
 
                 <Button
                     android:id="@+id/dialog_btn_bt_join"
@@ -87,11 +96,75 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="4dp"
-                    android:text="Rejoindre (J2)" />
+                    style="?android:attr/buttonBarButtonStyle"
+                    android:text="@string/bt_join_j2" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Player 1 Name -->
+        <!-- Online Controls -->
+        <LinearLayout
+            android:id="@+id/dialog_layout_online"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:id="@+id/dialog_tv_online_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/status_disconnected"
+                android:textColor="#000000"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/dialog_btn_online_create"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/online_create_room"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:id="@+id/dialog_tv_room_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/room_code_dash"
+                android:textColor="#0284C7"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:layout_marginTop="6dp" />
+
+            <EditText
+                android:id="@+id/dialog_et_room_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_room_code"
+                android:textColor="#000000"
+                android:textColorHint="#475569"
+                android:gravity="center"
+                android:inputType="textCapCharacters"
+                android:autofillHints="postalCode"
+                android:layout_marginTop="12dp" />
+
+            <Button
+                android:id="@+id/dialog_btn_online_join"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/online_join_room"
+                android:layout_marginTop="8dp" />
+
+            <Button
+                android:id="@+id/dialog_btn_online_disconnect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_online_disconnect"
+                android:visibility="gone"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+
         <!-- Player 1 Card -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -109,7 +182,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Nom du Joueur 1"
+                android:text="@string/player_1_name"
                 android:textColor="#000000"
                 android:textStyle="bold" />
 
@@ -120,19 +193,43 @@
                 android:layout_marginEnd="6dp"
                 android:gravity="center"
                 android:inputType="textPersonName"
+                android:autofillHints="name"
                 android:minHeight="0dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
                 android:textColor="#000000"
                 android:textColorHint="#475569" />
 
-            <Button
-                android:id="@+id/dialog_btn_color_1"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:backgroundTint="#0EA5E9"
-                android:minWidth="0dp"
-                android:minHeight="0dp" />
+            <LinearLayout
+                android:id="@+id/dialog_layout_color_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="@drawable/bg_color_palette"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <TextView
+                    android:id="@+id/dialog_tv_palette_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/emoji_palette"
+                    android:textSize="18sp"
+                    android:layout_marginEnd="4dp" />
+
+                <Button
+                    android:id="@+id/dialog_btn_color_1"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:backgroundTint="#0EA5E9"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Player 2 Card -->
@@ -153,7 +250,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Nom du Joueur 2"
+                android:text="@string/player_2_name"
                 android:textColor="#000000"
                 android:textStyle="bold" />
 
@@ -164,19 +261,43 @@
                 android:layout_marginEnd="6dp"
                 android:gravity="center"
                 android:inputType="textPersonName"
+                android:autofillHints="name"
                 android:minHeight="0dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
                 android:textColor="#000000"
                 android:textColorHint="#475569" />
 
-            <Button
-                android:id="@+id/dialog_btn_color_2"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:backgroundTint="#DC2626"
-                android:minWidth="0dp"
-                android:minHeight="0dp" />
+            <LinearLayout
+                android:id="@+id/dialog_layout_color_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="@drawable/bg_color_palette"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <TextView
+                    android:id="@+id/dialog_tv_palette_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/emoji_palette"
+                    android:textSize="18sp"
+                    android:layout_marginEnd="4dp" />
+
+                <Button
+                    android:id="@+id/dialog_btn_color_2"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:backgroundTint="#DC2626"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Trial Mode -->
@@ -191,7 +312,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Mode Essai (afficher carte)"
+                android:text="@string/trial_mode"
                 android:textColor="#000000"
                 android:textStyle="bold" />
 
@@ -213,7 +334,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Mode Silencieux (sans bruitages)"
+                android:text="@string/silent_mode"
                 android:textColor="#000000"
                 android:textStyle="bold" />
 
@@ -235,7 +356,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Mode Aveugle (sans chiffres)"
+                android:text="@string/blind_mode"
                 android:textColor="#000000"
                 android:textStyle="bold" />
 
@@ -257,7 +378,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Afficher les repères (lettres/chiffres)"
+                android:text="@string/grid_axis_mode"
                 android:textColor="#000000"
                 android:textStyle="bold" />
 
@@ -286,7 +407,7 @@
                 android:layout_marginEnd="4dp"
                 android:background="@drawable/bg_btn_marine_cancel"
                 android:gravity="center"
-                android:text="Annuler"
+                android:text="@string/dialog_cancel"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold" />
@@ -299,7 +420,7 @@
                 android:layout_marginStart="4dp"
                 android:background="@drawable/bg_btn_marine_action"
                 android:gravity="center"
-                android:text="Enregistrer"
+                android:text="@string/dialog_save"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold" />

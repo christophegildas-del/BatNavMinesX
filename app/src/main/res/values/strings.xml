@@ -67,4 +67,39 @@
 
     <!-- Help & Online Links -->
     <string name="help_online_url">https://drive.google.com/</string>
+
+    <!-- Dashboard Labels & Status -->
+    <string name="status_listening">Statut : En écoute (Hôte)...</string>
+    <string name="status_connecting">Statut : Connexion en cours...</string>
+    <string name="status_connected">Statut : Connecté !</string>
+    <string name="status_connected_to">Statut : Connecté à %1$s</string>
+    <string name="status_error">Statut : 🔴 %1$s</string>
+    <string name="status_waiting_player">Statut : En attente d\'un joueur...</string>
+    <string name="room_code_prefix">Code de la salle créée (à transmettre à l\'autre joueur) :" %1$s</string>
+    <string name="toast_room_created">Salle créée : %1$s</string>
+    <string name="toast_enter_room_code">Veuillez le code de salle transmis par le premier joueur</string>
+    <string name="toast_connecting_room">Connexion à la salle %1$s...</string>
+    <string name="toast_host_started">Mode Hôte démarré. En attente de connexion...</string>
+    <string name="toast_bluetooth_disabled">Le Bluetooth est désactivé</string>
+    <string name="toast_no_paired_devices">Aucun appareil Bluetooth appairé.</string>
+    <string name="dialog_choose_host_title">Choisir l\'Hôte</string>
+    <string name="toast_connecting_host">Connexion à l\'Hôte...</string>
+    <string name="toast_bt_permission_error">Erreur de permissions Bluetooth</string>
+    <string name="toast_options_saved">Options enregistrées</string>
+    <string name="dialog_choose_color_title">Choisir une couleur</string>
+    <string name="btn_online_disconnect">Déconnecter la salle</string>
+    <string name="toast_room_disconnected">Salle déconnectée</string>
+    <string name="emoji_palette">🎨</string>
+    <string name="dialog_options_title">⚙️ Options &amp; Mode de Jeu</string>
+    <string name="mode_online">2 Joueurs par Internet</string>
+    <string name="bt_host_j1">Hôte (J1)</string>
+    <string name="bt_join_j2">Rejoindre (J2)</string>
+    <string name="online_create_room">Créer une salle de jeu</string>
+    <string name="room_code_dash">Code : —</string>
+    <string name="hint_room_code">Joueur 2 : Entrez le code donné par joueur 1</string>
+    <string name="online_join_room">Rejoindre une salle de jeu</string>
+    <string name="blind_mode">Mode Aveugle (sans chiffres)</string>
+    <string name="grid_axis_mode">Afficher les repères (lettres/chiffres)</string>
+    <string name="dialog_cancel">Annuler</string>
+    <string name="dialog_save">Enregistrer</string>
 </resources>

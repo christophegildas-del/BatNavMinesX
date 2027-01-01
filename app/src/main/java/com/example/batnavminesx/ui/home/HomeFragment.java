@@ -2,6 +2,7 @@ package com.example.batnavminesx.ui.home;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -35,6 +36,7 @@ import com.example.batnavminesx.GameViewModel;
 import com.example.batnavminesx.R;
 import com.example.batnavminesx.RenderView;
 import com.example.batnavminesx.bluetooth.BluetoothManagerService;
+import com.example.batnavminesx.network.NetworkTransport;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -86,6 +88,7 @@ public class HomeFragment extends Fragment {
 
         RadioGroup rgMode = dialogView.findViewById(R.id.dialog_rg_game_mode);
         View layoutBt = dialogView.findViewById(R.id.dialog_layout_bluetooth);
+        View layoutOnline = dialogView.findViewById(R.id.dialog_layout_online);
         View layoutP2 = dialogView.findViewById(R.id.dialog_layout_player_2);
         EditText etP1 = dialogView.findViewById(R.id.dialog_et_player_1);
         EditText etP2 = dialogView.findViewById(R.id.dialog_et_player_2);
@@ -110,41 +113,83 @@ public class HomeFragment extends Fragment {
                 cfg.playerColors != null && cfg.playerColors.length > 1 ? cfg.playerColors[1] : Color.rgb(220, 38, 38)
         };
 
+        View layoutColor1 = dialogView.findViewById(R.id.dialog_layout_color_1);
+        View tvPalette1 = dialogView.findViewById(R.id.dialog_tv_palette_1);
+        View layoutColor2 = dialogView.findViewById(R.id.dialog_layout_color_2);
+        View tvPalette2 = dialogView.findViewById(R.id.dialog_tv_palette_2);
+
+        View.OnClickListener color1Listener = v -> showColorPicker(newColor -> {
+            colors[0] = newColor;
+            if (btnColor1 != null) btnColor1.setBackgroundTintList(ColorStateList.valueOf(newColor));
+            etP1.setTextColor(newColor);
+        });
+
+        View.OnClickListener color2Listener = v -> showColorPicker(newColor -> {
+            colors[1] = newColor;
+            if (btnColor2 != null) btnColor2.setBackgroundTintList(ColorStateList.valueOf(newColor));
+            etP2.setTextColor(newColor);
+        });
+
         if (btnColor1 != null) {
             btnColor1.setBackgroundTintList(ColorStateList.valueOf(colors[0]));
             etP1.setTextColor(colors[0]);
-            btnColor1.setOnClickListener(v -> showColorPicker(newColor -> {
-                colors[0] = newColor;
-                btnColor1.setBackgroundTintList(ColorStateList.valueOf(newColor));
-                etP1.setTextColor(newColor);
-            }));
+            btnColor1.setOnClickListener(color1Listener);
         }
+        if (layoutColor1 != null) layoutColor1.setOnClickListener(color1Listener);
+        if (tvPalette1 != null) tvPalette1.setOnClickListener(color1Listener);
 
         if (btnColor2 != null) {
             btnColor2.setBackgroundTintList(ColorStateList.valueOf(colors[1]));
             etP2.setTextColor(colors[1]);
-            btnColor2.setOnClickListener(v -> showColorPicker(newColor -> {
-                colors[1] = newColor;
-                btnColor2.setBackgroundTintList(ColorStateList.valueOf(newColor));
-                etP2.setTextColor(newColor);
-            }));
+            btnColor2.setOnClickListener(color2Listener);
         }
+        if (layoutColor2 != null) layoutColor2.setOnClickListener(color2Listener);
+        if (tvPalette2 != null) tvPalette2.setOnClickListener(color2Listener);
 
         if (cfg.playerNames != null && cfg.playerNames.length > 0) etP1.setText(cfg.playerNames[0]);
         if (cfg.playerNames != null && cfg.playerNames.length > 1) etP2.setText(cfg.playerNames[1]);
+
+        TextView tvOnlineStatus = dialogView.findViewById(R.id.dialog_tv_online_status);
+        Button btnOnlineCreate = dialogView.findViewById(R.id.dialog_btn_online_create);
+        TextView tvRoomCode = dialogView.findViewById(R.id.dialog_tv_room_code);
+        EditText etRoomCode = dialogView.findViewById(R.id.dialog_et_room_code);
+        Button btnOnlineJoin = dialogView.findViewById(R.id.dialog_btn_online_join);
+        Button btnOnlineDisconnect = dialogView.findViewById(R.id.dialog_btn_online_disconnect);
+
+        TextView tvBtStatus = dialogView.findViewById(R.id.dialog_tv_bt_status);
+        Button btnBtHost = dialogView.findViewById(R.id.dialog_btn_bt_host);
+        Button btnBtJoin = dialogView.findViewById(R.id.dialog_btn_bt_join);
+
+        String currentCode = viewModel.getCurrentRoomCode();
+        boolean hasRoom = (currentCode != null);
+        if (tvRoomCode != null) {
+            tvRoomCode.setText(hasRoom ? getString(R.string.room_code_prefix, currentCode) : getString(R.string.room_code_prefix, "—"));
+        }
+        if (btnOnlineCreate != null) btnOnlineCreate.setVisibility(hasRoom ? View.GONE : View.VISIBLE);
+        if (etRoomCode != null) etRoomCode.setVisibility(hasRoom ? View.GONE : View.VISIBLE);
+        if (btnOnlineJoin != null) btnOnlineJoin.setVisibility(hasRoom ? View.GONE : View.VISIBLE);
+        if (btnOnlineDisconnect != null) btnOnlineDisconnect.setVisibility(hasRoom ? View.VISIBLE : View.GONE);
 
         if (cfg.numPlayers == 1) {
             rgMode.check(R.id.dialog_rb_mode_solo);
             layoutP2.setVisibility(View.GONE);
             layoutBt.setVisibility(View.GONE);
+            if (layoutOnline != null) layoutOnline.setVisibility(View.GONE);
+        } else if (viewModel.isOnlineMode()) {
+            rgMode.check(R.id.dialog_rb_mode_online);
+            layoutP2.setVisibility(View.VISIBLE);
+            layoutBt.setVisibility(View.GONE);
+            if (layoutOnline != null) layoutOnline.setVisibility(View.VISIBLE);
         } else if (viewModel.isBluetoothMode()) {
             rgMode.check(R.id.dialog_rb_mode_bluetooth);
             layoutP2.setVisibility(View.VISIBLE);
             layoutBt.setVisibility(View.VISIBLE);
+            if (layoutOnline != null) layoutOnline.setVisibility(View.GONE);
         } else {
             rgMode.check(R.id.dialog_rb_mode_pass);
             layoutP2.setVisibility(View.VISIBLE);
             layoutBt.setVisibility(View.GONE);
+            if (layoutOnline != null) layoutOnline.setVisibility(View.GONE);
         }
 
         cbTrial.setChecked(cfg.trialMode);
@@ -154,15 +199,19 @@ public class HomeFragment extends Fragment {
 
         rgMode.setOnCheckedChangeListener((group, checkedId) -> {
             boolean isBt = (checkedId == R.id.dialog_rb_mode_bluetooth);
+            boolean isOnline = (checkedId == R.id.dialog_rb_mode_online);
             boolean isSolo = (checkedId == R.id.dialog_rb_mode_solo);
-            layoutBt.setVisibility(isBt ? View.VISIBLE : View.GONE);
-            layoutP2.setVisibility(isSolo ? View.GONE : View.VISIBLE);
-            viewModel.setBluetoothMode(isBt);
-        });
 
-        TextView tvBtStatus = dialogView.findViewById(R.id.dialog_tv_bt_status);
-        Button btnBtHost = dialogView.findViewById(R.id.dialog_btn_bt_host);
-        Button btnBtJoin = dialogView.findViewById(R.id.dialog_btn_bt_join);
+            layoutBt.setVisibility(isBt ? View.VISIBLE : View.GONE);
+            if (layoutOnline != null) layoutOnline.setVisibility(isOnline ? View.VISIBLE : View.GONE);
+            layoutP2.setVisibility(isSolo ? View.GONE : View.VISIBLE);
+
+            if (isBt) {
+                viewModel.setBluetoothMode(true);
+            } else if (!isOnline) {
+                viewModel.disconnectRemote();
+            }
+        });
 
         final AlertDialog[] dialogHolder = new AlertDialog[1];
         BluetoothManagerService btService = viewModel.getBluetoothService();
@@ -170,28 +219,34 @@ public class HomeFragment extends Fragment {
         viewModel.setBluetoothUiListener(new GameViewModel.BluetoothUiListener() {
             @Override
             public void onStateChanged(int state) {
-                if (!isAdded() || tvBtStatus == null) return;
+                if (!isAdded()) return;
+                String label;
                 switch (state) {
-                    case BluetoothManagerService.STATE_NONE:
-                        tvBtStatus.setText("Statut : ⚪ Déconnecté");
+                    case NetworkTransport.STATE_LISTEN:
+                        label = getString(R.string.status_listening);
                         break;
-                    case BluetoothManagerService.STATE_LISTEN:
-                        tvBtStatus.setText("Statut : 🟡 En écoute (Hôte)...");
+                    case NetworkTransport.STATE_CONNECTING:
+                        label = getString(R.string.status_connecting);
                         break;
-                    case BluetoothManagerService.STATE_CONNECTING:
-                        tvBtStatus.setText("Statut : 🟠 Connexion en cours...");
+                    case NetworkTransport.STATE_CONNECTED:
+                        label = getString(R.string.status_connected);
                         break;
-                    case BluetoothManagerService.STATE_CONNECTED:
-                        tvBtStatus.setText("Statut : 🟢 Connecté !");
+                    case NetworkTransport.STATE_NONE:
+                    default:
+                        label = getString(R.string.status_disconnected);
                         break;
                 }
+                if (tvBtStatus != null && viewModel.isBluetoothMode()) tvBtStatus.setText(label);
+                if (tvOnlineStatus != null && viewModel.isOnlineMode()) tvOnlineStatus.setText(label);
             }
 
             @Override
             public void onDeviceConnected(String deviceName) {
                 if (!isAdded()) return;
-                if (tvBtStatus != null) tvBtStatus.setText("Statut : 🟢 Connecté à " + deviceName);
-                Toast.makeText(requireContext(), "Connecté à " + deviceName, Toast.LENGTH_SHORT).show();
+                String connectedText = getString(R.string.status_connected_to, deviceName);
+                if (tvBtStatus != null && viewModel.isBluetoothMode()) tvBtStatus.setText(connectedText);
+                if (tvOnlineStatus != null && viewModel.isOnlineMode()) tvOnlineStatus.setText(connectedText);
+                Toast.makeText(requireContext(), getString(R.string.status_connected_to, deviceName), Toast.LENGTH_SHORT).show();
                 if (dialogHolder[0] != null && dialogHolder[0].isShowing()) {
                     dialogHolder[0].dismiss();
                 }
@@ -200,16 +255,74 @@ public class HomeFragment extends Fragment {
             @Override
             public void onError(String errorMessage) {
                 if (!isAdded()) return;
-                if (tvBtStatus != null) tvBtStatus.setText("Statut : 🔴 " + errorMessage);
+                String errText = getString(R.string.status_error, errorMessage);
+                if (tvBtStatus != null && viewModel.isBluetoothMode()) tvBtStatus.setText(errText);
+                if (tvOnlineStatus != null && viewModel.isOnlineMode()) tvOnlineStatus.setText(errText);
                 Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_SHORT).show();
             }
         });
 
         if (tvBtStatus != null) {
             int s = btService.getState();
-            if (s == BluetoothManagerService.STATE_CONNECTED) tvBtStatus.setText("Statut : 🟢 Connecté !");
-            else if (s == BluetoothManagerService.STATE_LISTEN) tvBtStatus.setText("Statut : 🟡 En écoute (Hôte)...");
-            else tvBtStatus.setText("Statut : ⚪ Déconnecté");
+            if (viewModel.isBluetoothMode() && s == BluetoothManagerService.STATE_CONNECTED) {
+                tvBtStatus.setText(getString(R.string.status_connected));
+            } else if (viewModel.isBluetoothMode() && s == BluetoothManagerService.STATE_LISTEN) {
+                tvBtStatus.setText(getString(R.string.status_listening));
+            } else {
+                tvBtStatus.setText(getString(R.string.status_disconnected));
+            }
+        }
+
+        if (tvOnlineStatus != null) {
+            int s = viewModel.getFirebaseRoomService().getState();
+            if (viewModel.isOnlineMode() && s == NetworkTransport.STATE_CONNECTED) {
+                tvOnlineStatus.setText(getString(R.string.status_connected));
+            } else if (viewModel.isOnlineMode() && s == NetworkTransport.STATE_LISTEN) {
+                tvOnlineStatus.setText(getString(R.string.status_waiting_player));
+            } else {
+                tvOnlineStatus.setText(getString(R.string.status_disconnected));
+            }
+        }
+
+        if (btnOnlineCreate != null) {
+            btnOnlineCreate.setOnClickListener(v -> viewModel.startOnlineHost(code -> {
+                if (!isAdded()) return;
+                if (tvRoomCode != null) tvRoomCode.setText(getString(R.string.room_code_prefix, code));
+                btnOnlineCreate.setVisibility(View.GONE);
+                if (etRoomCode != null) etRoomCode.setVisibility(View.GONE);
+                if (btnOnlineJoin != null) btnOnlineJoin.setVisibility(View.GONE);
+                if (btnOnlineDisconnect != null) btnOnlineDisconnect.setVisibility(View.VISIBLE);
+                Toast.makeText(requireContext(), getString(R.string.toast_room_created, code), Toast.LENGTH_SHORT).show();
+            }));
+        }
+
+        if (btnOnlineJoin != null) {
+            btnOnlineJoin.setOnClickListener(v -> {
+                String code = etRoomCode != null ? etRoomCode.getText().toString().trim() : "";
+                if (code.isEmpty()) {
+                    Toast.makeText(requireContext(), getString(R.string.toast_enter_room_code), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                viewModel.joinOnlineRoom(code);
+                if (btnOnlineCreate != null) btnOnlineCreate.setVisibility(View.GONE);
+                if (etRoomCode != null) etRoomCode.setVisibility(View.GONE);
+                btnOnlineJoin.setVisibility(View.GONE);
+                if (btnOnlineDisconnect != null) btnOnlineDisconnect.setVisibility(View.VISIBLE);
+                Toast.makeText(requireContext(), getString(R.string.toast_connecting_room, code), Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        if (btnOnlineDisconnect != null) {
+            btnOnlineDisconnect.setOnClickListener(v -> {
+                viewModel.disconnectRemote();
+                if (tvRoomCode != null) tvRoomCode.setText(getString(R.string.room_code_prefix, "—"));
+                if (btnOnlineCreate != null) btnOnlineCreate.setVisibility(View.VISIBLE);
+                if (etRoomCode != null) etRoomCode.setVisibility(View.VISIBLE);
+                if (btnOnlineJoin != null) btnOnlineJoin.setVisibility(View.VISIBLE);
+                btnOnlineDisconnect.setVisibility(View.GONE);
+                if (tvOnlineStatus != null) tvOnlineStatus.setText(getString(R.string.status_disconnected));
+                Toast.makeText(requireContext(), getString(R.string.toast_room_disconnected), Toast.LENGTH_SHORT).show();
+            });
         }
 
         if (btnBtHost != null) {
@@ -217,7 +330,7 @@ public class HomeFragment extends Fragment {
                 viewModel.setBluetoothMode(true);
                 viewModel.setLocalPlayerIndex(0);
                 btService.startServer();
-                Toast.makeText(requireContext(), "Mode Hôte démarré. En attente de connexion...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.toast_host_started), Toast.LENGTH_SHORT).show();
             });
         }
 
@@ -226,14 +339,15 @@ public class HomeFragment extends Fragment {
                 viewModel.setBluetoothMode(true);
                 viewModel.setLocalPlayerIndex(1);
                 try {
-                    BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+                    BluetoothManager bluetoothManager = requireContext().getSystemService(BluetoothManager.class);
+                    BluetoothAdapter adapter = bluetoothManager != null ? bluetoothManager.getAdapter() : null;
                     if (adapter == null || !adapter.isEnabled()) {
-                        Toast.makeText(requireContext(), "Le Bluetooth est désactivé", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), getString(R.string.toast_bluetooth_disabled), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     Set<BluetoothDevice> pairedDevices = adapter.getBondedDevices();
                     if (pairedDevices == null || pairedDevices.isEmpty()) {
-                        Toast.makeText(requireContext(), "Aucun appareil Bluetooth appairé.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(requireContext(), getString(R.string.toast_no_paired_devices), Toast.LENGTH_LONG).show();
                         return;
                     }
 
@@ -248,18 +362,18 @@ public class HomeFragment extends Fragment {
                     }
 
                     new AlertDialog.Builder(requireContext())
-                            .setTitle("Choisir l'Hôte")
+                            .setTitle(getString(R.string.dialog_choose_host_title))
                             .setItems(deviceNames.toArray(new String[0]), (dialogInterface, which) -> {
                                 BluetoothDevice selectedDevice = deviceList.get(which);
                                 viewModel.setBluetoothMode(true);
                                 viewModel.setLocalPlayerIndex(1);
                                 btService.connectToDevice(selectedDevice);
-                                Toast.makeText(requireContext(), "Connexion à l'Hôte...", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(requireContext(), getString(R.string.toast_connecting_host), Toast.LENGTH_SHORT).show();
                             })
-                            .setNegativeButton("Annuler", null)
+                            .setNegativeButton(android.R.string.cancel, null)
                             .show();
                 } catch (SecurityException e) {
-                    Toast.makeText(requireContext(), "Erreur de permissions Bluetooth", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), getString(R.string.toast_bt_permission_error), Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -286,7 +400,10 @@ public class HomeFragment extends Fragment {
                     cfg.playerNames = new String[]{p1.isEmpty() ? "Joueur 1" : p1};
                 } else {
                     cfg.numPlayers = 2;
-                    cfg.playerNames = new String[]{p1.isEmpty() ? "Joueur 1" : p1, p2.isEmpty() ? "Joueur 2" : p2};
+                    cfg.playerNames = new String[]{
+                            p1.isEmpty() ? "Joueur 1" : p1,
+                            p2.isEmpty() ? "Joueur 2" : p2
+                    };
                 }
 
                 cfg.trialMode = cbTrial.isChecked();
@@ -297,7 +414,7 @@ public class HomeFragment extends Fragment {
 
                 cfg.save(requireContext());
                 viewModel.reloadGame(requireContext());
-                Toast.makeText(requireContext(), "Options enregistrées", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.toast_options_saved), Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
             });
         }
@@ -332,7 +449,7 @@ public class HomeFragment extends Fragment {
         List<Integer> colorsList = new ArrayList<>();
         for (int c : palette) colorsList.add(c);
 
-        ArrayAdapter<Integer> adapter = new ArrayAdapter<Integer>(requireContext(), android.R.layout.simple_list_item_1, colorsList) {
+        ArrayAdapter<Integer> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, colorsList) {
             @NonNull
             @Override
             public View getView(int position, View convertView, @NonNull ViewGroup parent) {
@@ -352,9 +469,9 @@ public class HomeFragment extends Fragment {
         gridView.setAdapter(adapter);
 
         AlertDialog colorDialog = new AlertDialog.Builder(requireContext())
-                .setTitle("Choisir une couleur")
+                .setTitle(R.string.dialog_choose_color_title)
                 .setView(gridView)
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(android.R.string.cancel, null)
                 .create();
 
         gridView.setOnItemClickListener((parent, view, position, id) -> {
@@ -365,6 +482,7 @@ public class HomeFragment extends Fragment {
         colorDialog.show();
     }
 
+    @SuppressWarnings("SameParameterValue")
     private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
 
     @Override
