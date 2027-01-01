@@ -165,18 +165,13 @@
                 android:layout_marginTop="8dp" />
         </LinearLayout>
 
-        <!-- Player 1 Card -->
+        <!-- Player 1 Row -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="43dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_player_card"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="3dp">
+            android:orientation="horizontal">
 
             <TextView
                 android:layout_width="0dp"
@@ -189,12 +184,15 @@
             <EditText
                 android:id="@+id/dialog_et_player_1"
                 android:layout_width="110dp"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_player_card"
+                android:autofillHints="name"
                 android:gravity="center"
                 android:inputType="textPersonName"
-                android:autofillHints="name"
                 android:minHeight="0dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
                 android:textColor="#000000"
@@ -204,23 +202,23 @@
                 android:id="@+id/dialog_layout_color_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
+                android:background="@drawable/bg_color_palette"
                 android:clickable="true"
                 android:focusable="true"
-                android:background="@drawable/bg_color_palette"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="8dp"
-                android:paddingEnd="8dp"
                 android:paddingTop="4dp"
+                android:paddingEnd="8dp"
                 android:paddingBottom="4dp">
 
                 <TextView
                     android:id="@+id/dialog_tv_palette_1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
                     android:text="@string/emoji_palette"
-                    android:textSize="18sp"
-                    android:layout_marginEnd="4dp" />
+                    android:textSize="18sp" />
 
                 <Button
                     android:id="@+id/dialog_btn_color_1"
@@ -232,19 +230,14 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Player 2 Card -->
+        <!-- Player 2 Row -->
         <LinearLayout
             android:id="@+id/dialog_layout_player_2"
             android:layout_width="match_parent"
-            android:layout_height="43dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_player_card"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="3dp">
+            android:orientation="horizontal">
 
             <TextView
                 android:layout_width="0dp"
@@ -257,12 +250,15 @@
             <EditText
                 android:id="@+id/dialog_et_player_2"
                 android:layout_width="110dp"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_player_card"
                 android:gravity="center"
                 android:inputType="textPersonName"
                 android:autofillHints="name"
                 android:minHeight="0dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
                 android:textColor="#000000"

@@ -707,12 +707,13 @@ public class RenderView extends View {
                     return true;
                 }
                 Fire fire = new Fire(m.row, m.col);
-                GameEngine.ShotResult res = isDetectMineMode ? fire.executeDetectMine(engine) : fire.executeShoot(engine);
+                boolean wasDetectMode = isDetectMineMode;
+                GameEngine.ShotResult res = wasDetectMode ? fire.executeDetectMine(engine) : fire.executeShoot(engine);
                 isDetectMineMode = false;
                 if (res != null && res.outcome != GameEngine.Outcome.ALREADY_REVEALED) {
                     saveStats();
                     if (viewModel != null) {
-                        if (res.outcome == GameEngine.Outcome.MINE_DETECTED) viewModel.sendDetectMine(m.row, m.col);
+                        if (wasDetectMode) viewModel.sendDetectMine(m.row, m.col);
                         else viewModel.sendShoot(m.row, m.col);
                     }
                 }
