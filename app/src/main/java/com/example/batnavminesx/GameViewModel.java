@@ -23,10 +23,8 @@ import org.json.JSONObject;
 public class GameViewModel extends ViewModel {
     private static final String TAG = "NET_SYNC";
 
-    // URL de ta base Firebase Realtime Database et ta clé API Web (optionnelle pour auth anonyme REST)
     private static final String FIREBASE_DB_URL =
             "https://batnavminesx-default-rtdb.europe-west1.firebasedatabase.app";
-    // Clé API Web Firebase
     private static final String FIREBASE_API_KEY =
             "AIzaSyAoPoyA4KRzcVkZ3RKZfTNaAoXsgDDKNlY";
 
@@ -67,8 +65,12 @@ public class GameViewModel extends ViewModel {
             @Override
             public void onStateChanged(int state) {
                 Log.d(TAG, "onStateChanged mode=" + transportMode + " state=" + state + " role=" + localPlayerIndex);
-                connectionState.setValue(state);
-                if (state == NetworkTransport.STATE_NONE && isRemoteMode()) {
+                connectionState.postValue(state);
+
+                boolean stillEstablishingRoom = (transportMode == TransportMode.FIREBASE
+                        && firebaseRoomService.getCurrentRoomCode() != null);
+
+                if (state == NetworkTransport.STATE_NONE && isRemoteMode() && !stillEstablishingRoom) {
                     transportMode = TransportMode.LOCAL;
                     activeTransport = null;
                     localPlayerIndex = -1;
@@ -76,41 +78,50 @@ public class GameViewModel extends ViewModel {
                     hasPendingRemoteConfig = false;
                     pendingRemoteSeed = -1L;
                 }
-                if (uiListener != null) {
-                    uiListener.onStateChanged(state);
-                }
-                notifyConfigUpdated();
+
+                mainHandler.post(() -> {
+                    if (uiListener != null) {
+                        uiListener.onStateChanged(state);
+                    }
+                    notifyConfigUpdated();
+                });
             }
 
             @Override
             public void onPeerConnected(String peerName) {
                 Log.d(TAG, "onPeerConnected mode=" + transportMode + " peer=" + peerName + " role=" + localPlayerIndex);
+                if (transportMode == TransportMode.FIREBASE && activeTransport == null) {
+                    activeTransport = firebaseRoomService;
+                }
                 if (localPlayerIndex == 0 && engine != null) {
                     sendConfig(engine.getCurrentSeed());
                 }
-                if (uiListener != null) {
-                    uiListener.onDeviceConnected(peerName);
-                }
-                notifyConfigUpdated();
+                mainHandler.post(() -> {
+                    if (uiListener != null) {
+                        uiListener.onDeviceConnected(peerName);
+                    }
+                    notifyConfigUpdated();
+                });
             }
 
             @Override
             public void onMessageReceived(String message) {
-                handleRemoteMessage(message);
+                mainHandler.post(() -> handleRemoteMessage(message));
             }
 
             @Override
             public void onError(String errorMessage) {
                 Log.e(TAG, "onError mode=" + transportMode + " msg=" + errorMessage);
-                connectionError.setValue(errorMessage);
-                if (uiListener != null) {
-                    uiListener.onError(errorMessage);
-                }
-                notifyConfigUpdated();
+                connectionError.postValue(errorMessage);
+                mainHandler.post(() -> {
+                    if (uiListener != null) {
+                        uiListener.onError(errorMessage);
+                    }
+                    notifyConfigUpdated();
+                });
             }
         };
 
-        // Adapte BluetoothManagerService vers NetworkTransport sans modifier BluetoothManagerService
         bluetoothTransportAdapter = new NetworkTransport() {
             @Override
             public void setListener(Listener listener) {
@@ -163,7 +174,6 @@ public class GameViewModel extends ViewModel {
 
     // --- Gestion du transport (Local / Bluetooth / Firebase) ---
 
-    @SuppressWarnings("unused")
     public TransportMode getTransportMode() {
         return transportMode;
     }
@@ -190,12 +200,14 @@ public class GameViewModel extends ViewModel {
 
     public void startOnlineHost(FirebaseRoomService.RoomCreatedCallback callback) {
         switchTransport(TransportMode.FIREBASE);
+        activeTransport = firebaseRoomService;
         localPlayerIndex = 0;
         firebaseRoomService.createRoom(callback);
     }
 
     public void joinOnlineRoom(String roomCode) {
         switchTransport(TransportMode.FIREBASE);
+        activeTransport = firebaseRoomService;
         localPlayerIndex = 1;
         firebaseRoomService.joinRoom(roomCode);
     }
@@ -258,12 +270,10 @@ public class GameViewModel extends ViewModel {
         this.uiListener = listener;
     }
 
-    @SuppressWarnings("unused")
     public LiveData<Integer> getBluetoothState() {
         return connectionState;
     }
 
-    @SuppressWarnings("unused")
     public LiveData<String> getBluetoothError() {
         return connectionError;
     }
@@ -537,10 +547,13 @@ public class GameViewModel extends ViewModel {
             }
             obj.put("colors", colorsArr);
             activeTransport.sendMessage(obj.toString());
+
+            if (isOnlineMode() && firebaseRoomService != null && getCurrentRoomCode() != null) {
+                firebaseRoomService.updateRoomConfig(getCurrentRoomCode(), obj);
+            }
         } catch (JSONException ignored) {}
     }
 
-    @SuppressWarnings("unused")
     public void sendStartGame(long seed) {
         if (!isConnected()) return;
         try {

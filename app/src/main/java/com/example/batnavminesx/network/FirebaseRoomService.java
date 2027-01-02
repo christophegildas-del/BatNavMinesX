@@ -16,10 +16,14 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.AbstractMap;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -323,6 +327,21 @@ public class FirebaseRoomService implements NetworkTransport {
         });
     }
 
+    public void updateRoomConfig(String roomCode, JSONObject configObj) {
+        if (roomCode == null || configObj == null) return;
+        writeExecutor.execute(() -> {
+            try {
+                String url = buildUrl("/rooms/" + roomCode + "/config.json");
+                int httpCode = sendHttpJson("PUT", url, configObj.toString());
+                if (httpCode < 200 || httpCode >= 300) {
+                    Log.w(TAG, "updateRoomConfig failed HTTP " + httpCode);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "updateRoomConfig error", e);
+            }
+        });
+    }
+
     @Override
     public void stop() {
         resetConnection(true, true);
@@ -452,6 +471,10 @@ public class FirebaseRoomService implements NetworkTransport {
                 if (localPlayerIndex == 0 && roomObj.optBoolean("guestJoined", false)) {
                     notifyPeerConnected("Salle " + roomCode);
                 }
+                JSONObject configObj = roomObj.optJSONObject("config");
+                if (configObj != null && localPlayerIndex == 1) {
+                    dispatchConfigObj(configObj);
+                }
                 JSONObject messagesObj = roomObj.optJSONObject("messages");
                 if (messagesObj != null) {
                     dispatchMessagesMap(messagesObj);
@@ -459,7 +482,7 @@ public class FirebaseRoomService implements NetworkTransport {
                 return;
             }
 
-            // 2. Arrivée du Joueur 2 ou déconnexion
+            // 2. Arrivée du Joueur 2, déconnexion ou mise à jour de configuration
             if ("/disconnected".equals(path) && Boolean.TRUE.equals(data)) {
                 notifyError("Salle déconnectée par l'autre joueur.");
                 stop();
@@ -473,10 +496,21 @@ public class FirebaseRoomService implements NetworkTransport {
                 return;
             }
 
+            if ("/config".equals(path) && data instanceof JSONObject) {
+                if (localPlayerIndex == 1) {
+                    dispatchConfigObj((JSONObject) data);
+                }
+                return;
+            }
+
             // 3. Nouveau message unique : path = "/messages/-Nxxxxx"
-            if (path.startsWith("/messages/") && data instanceof JSONObject) {
-                String msgId = path.substring("/messages/".length());
-                dispatchSingleMessage(msgId, (JSONObject) data);
+            if (path.startsWith("/messages/")) {
+                String sub = path.substring("/messages/".length());
+                int slashIdx = sub.indexOf('/');
+                String msgId = (slashIdx > 0) ? sub.substring(0, slashIdx) : sub;
+                if (data instanceof JSONObject) {
+                    dispatchSingleMessage(msgId, (JSONObject) data);
+                }
                 return;
             }
 
@@ -489,14 +523,50 @@ public class FirebaseRoomService implements NetworkTransport {
         }
     }
 
+    private void dispatchConfigObj(JSONObject configObj) {
+        if (configObj == null) return;
+        try {
+            JSONObject msgObj = new JSONObject();
+            msgObj.put("action", "CONFIG");
+            msgObj.put("seed", configObj.optLong("seed", System.currentTimeMillis()));
+            msgObj.put("p1", configObj.optString("p1", "Joueur 1"));
+            msgObj.put("p2", configObj.optString("p2", "Joueur 2"));
+            if (configObj.has("params")) {
+                msgObj.put("params", configObj.get("params"));
+            }
+            if (configObj.has("colors")) {
+                msgObj.put("colors", configObj.get("colors"));
+            }
+            String msgId = "config_" + configObj.optLong("seed", 0L);
+            if (processedMessageIds.add(msgId)) {
+                notifyMessageReceived(msgObj.toString());
+            }
+        } catch (JSONException e) {
+            Log.e(TAG, "dispatchConfigObj error", e);
+        }
+    }
+
     private void dispatchMessagesMap(JSONObject messagesObj) {
+        if (messagesObj == null) return;
+        List<Map.Entry<String, JSONObject>> list = new ArrayList<>();
         Iterator<String> keys = messagesObj.keys();
         while (keys.hasNext()) {
-            String msgId = keys.next();
-            JSONObject msgObj = messagesObj.optJSONObject(msgId);
-            if (msgObj != null) {
-                dispatchSingleMessage(msgId, msgObj);
+            String key = keys.next();
+            JSONObject item = messagesObj.optJSONObject(key);
+            if (item != null) {
+                list.add(new AbstractMap.SimpleEntry<>(key, item));
             }
+        }
+        list.sort((e1, e2) -> {
+            long ts1 = e1.getValue().optLong("ts", 0L);
+            long ts2 = e2.getValue().optLong("ts", 0L);
+            if (ts1 != ts2) {
+                return Long.compare(ts1, ts2);
+            }
+            return e1.getKey().compareTo(e2.getKey());
+        });
+        for (Map.Entry<String, JSONObject> entry : list) {
+            dispatchSingleMessage(entry.getKey(), entry.getValue());
         }
     }
 

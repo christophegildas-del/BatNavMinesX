@@ -9,10 +9,12 @@ import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -48,7 +50,6 @@ import java.util.Set;
 public class HomeFragment extends Fragment {
 
     private RenderView renderView;
-    private long lastObservedVersion = -1L;
 
     @Nullable
     @Override
@@ -78,7 +79,6 @@ public class HomeFragment extends Fragment {
             if (renderView != null) {
                 renderView.setEngine(viewModel.getEngine(requireContext()));
             }
-            lastObservedVersion = version;
         });
 
         return root;
@@ -438,29 +438,34 @@ public class HomeFragment extends Fragment {
                 Color.rgb(255, 255, 255), Color.rgb(100, 116, 139), Color.rgb(0, 0, 0)
         };
 
+        final int swatchSize = (int) dp(52f);
+        final int pad = (int) dp(16f);
+        final int spacing = (int) dp(10f);
+
         GridView gridView = new GridView(requireContext());
         gridView.setNumColumns(5);
-        int pad = (int) dp(16f);
+        gridView.setBackgroundColor(Color.WHITE);
         gridView.setPadding(pad, pad, pad, pad);
-        gridView.setVerticalSpacing(pad);
-        gridView.setHorizontalSpacing(pad);
+        gridView.setVerticalSpacing(spacing);
+        gridView.setHorizontalSpacing(spacing);
+        gridView.setGravity(Gravity.CENTER);
 
         List<Integer> colorsList = new ArrayList<>();
         for (int c : palette) colorsList.add(c);
 
-        ArrayAdapter<Integer> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, colorsList) {
+        ArrayAdapter<Integer> adapter = new ArrayAdapter<Integer>(requireContext(), android.R.layout.simple_list_item_1, colorsList) {
             @NonNull
             @Override
             public View getView(int position, View convertView, @NonNull ViewGroup parent) {
-                View view = new View(getContext());
-                view.setLayoutParams(new GridView.LayoutParams(110, 110));
+                View view = (convertView != null) ? convertView : new View(getContext());
+                view.setLayoutParams(new GridView.LayoutParams(swatchSize, swatchSize));
                 Integer colorInt = getItem(position);
                 int color = colorInt != null ? colorInt : Color.WHITE;
 
                 GradientDrawable drawable = new GradientDrawable();
                 drawable.setColor(color);
-                drawable.setStroke(3, Color.BLACK);
-                drawable.setCornerRadius(8f);
+                drawable.setStroke((int) dp(2f), Color.BLACK);
+                drawable.setCornerRadius(dp(8f));
                 view.setBackground(drawable);
                 return view;
             }
@@ -476,6 +481,12 @@ public class HomeFragment extends Fragment {
         gridView.setOnItemClickListener((parent, view, position, id) -> {
             listener.onColorSelected(colorsList.get(position));
             colorDialog.dismiss();
+        });
+
+        colorDialog.setOnShowListener(d -> {
+            if (colorDialog.getWindow() != null) {
+                colorDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+            }
         });
 
         colorDialog.show();
@@ -551,6 +562,7 @@ public class HomeFragment extends Fragment {
         }
     }
 
+    @SuppressWarnings("deprecation")
     private void showAboutDialog() {
         if (!isAdded()) return;
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_about, null);
@@ -558,14 +570,20 @@ public class HomeFragment extends Fragment {
 
         TextView tvVersion = dialogView.findViewById(R.id.about_tv_version);
         if (tvVersion != null) {
-            String versionName = "0.7";
+            String versionName = "0.1";
+            long versionCode = 1;
             try {
                 PackageInfo pInfo = requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0);
                 if (pInfo.versionName != null && !pInfo.versionName.isEmpty()) {
                     versionName = pInfo.versionName;
                 }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    versionCode = pInfo.getLongVersionCode();
+                } else {
+                    versionCode = pInfo.versionCode;
+                }
             } catch (PackageManager.NameNotFoundException ignored) {}
-            tvVersion.setText("BatNavMinesX v" + versionName);
+            tvVersion.setText("BatNavMinesX v" + versionName + "." + versionCode);
         }
 
         dialogView.findViewById(R.id.about_btn_close).setOnClickListener(v -> dialog.dismiss());
