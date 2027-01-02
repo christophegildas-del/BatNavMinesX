@@ -213,7 +213,7 @@ public class FirebaseRoomService implements NetworkTransport {
      * Crée une nouvelle salle (Joueur 1 / Hôte) et démarre l'écoute temps réel.
      */
     public void createRoom(RoomCreatedCallback callback) {
-        stop();
+        resetConnection(false, false);
         active = true;
         localPlayerIndex = 0;
         peerConnectedNotified = false;
@@ -260,7 +260,7 @@ public class FirebaseRoomService implements NetworkTransport {
         }
         final String code = rawCode.trim().toUpperCase(Locale.US);
 
-        stop();
+        resetConnection(false, false);
         active = true;
         localPlayerIndex = 1;
         peerConnectedNotified = false;
@@ -325,13 +325,17 @@ public class FirebaseRoomService implements NetworkTransport {
 
     @Override
     public void stop() {
+        resetConnection(true, true);
+    }
+
+    private void resetConnection(boolean notifyDisconnectedState, boolean markRoomDisconnected) {
         final String roomCodeToDisconnect = currentRoomCode;
         active = false;
         peerConnectedNotified = false;
         currentRoomCode = null;
         processedMessageIds.clear();
 
-        if (roomCodeToDisconnect != null) {
+        if (markRoomDisconnected && roomCodeToDisconnect != null) {
             writeExecutor.execute(() -> {
                 try {
                     String url = buildUrl("/rooms/" + roomCodeToDisconnect + ".json");
@@ -355,7 +359,11 @@ public class FirebaseRoomService implements NetworkTransport {
             sseThread = null;
         }
 
-        setState(STATE_NONE);
+        if (notifyDisconnectedState) {
+            setState(STATE_NONE);
+        } else {
+            this.state = STATE_NONE;
+        }
     }
 
     private void startSseLoop(String roomCode) {

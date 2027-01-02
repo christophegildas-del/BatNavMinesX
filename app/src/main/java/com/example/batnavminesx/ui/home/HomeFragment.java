@@ -551,7 +551,6 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    @SuppressWarnings("deprecation")
     private void showAboutDialog() {
         if (!isAdded()) return;
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_about, null);
@@ -559,18 +558,14 @@ public class HomeFragment extends Fragment {
 
         TextView tvVersion = dialogView.findViewById(R.id.about_tv_version);
         if (tvVersion != null) {
-            String versionName = "1.0";
-            long versionCode = 1;
+            String versionName = "0.7";
             try {
                 PackageInfo pInfo = requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0);
-                versionName = pInfo.versionName;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    versionCode = pInfo.getLongVersionCode();
-                } else {
-                    versionCode = pInfo.versionCode;
+                if (pInfo.versionName != null && !pInfo.versionName.isEmpty()) {
+                    versionName = pInfo.versionName;
                 }
             } catch (PackageManager.NameNotFoundException ignored) {}
-            tvVersion.setText("BatNavMinesX v" + versionName + "." + versionCode);
+            tvVersion.setText("BatNavMinesX v" + versionName);
         }
 
         dialogView.findViewById(R.id.about_btn_close).setOnClickListener(v -> dialog.dismiss());
