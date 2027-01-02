@@ -18,14 +18,13 @@
             android:background="@color/bg_surface"
             android:orientation="vertical"
             android:padding="16dp"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:id="@+id/tv_p1_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Joueur 1"
-                android:textColor="#38BDF8"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -52,111 +51,6 @@
                 android:layout_marginTop="4dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Bateaux coulés par le joueur :"
-                android:textColor="#38BDF8"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <!-- P1 Ship 5 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
-
-                <ImageView
-                    android:layout_width="110dp"
-                    android:layout_height="25dp"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/porte_avions"
-                    android:contentDescription="Porte-avions" />
-
-                <TextView
-                    android:id="@+id/tv_p1_sunk_5"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- P1 Ship 4 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
-
-                <ImageView
-                    android:layout_width="90dp"
-                    android:layout_height="25dp"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/croiseur"
-                    android:contentDescription="Croiseur" />
-
-                <TextView
-                    android:id="@+id/tv_p1_sunk_4"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- P1 Ship 3 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
-
-                <ImageView
-                    android:layout_width="70dp"
-                    android:layout_height="25dp"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/sous_marin"
-                    android:contentDescription="Sous-marin" />
-
-                <TextView
-                    android:id="@+id/tv_p1_sunk_3"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- P1 Ship 2 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
-
-                <ImageView
-                    android:layout_width="50dp"
-                    android:layout_height="25dp"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/torpilleur"
-                    android:contentDescription="Torpilleur" />
-
-                <TextView
-                    android:id="@+id/tv_p1_sunk_2"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-            </LinearLayout>
         </LinearLayout>
 
         <!-- Carte Joueur 2 -->
@@ -167,14 +61,13 @@
             android:background="@color/bg_surface"
             android:orientation="vertical"
             android:padding="16dp"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:id="@+id/tv_p2_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Joueur 2"
-                android:textColor="#38BDF8"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -201,114 +94,9 @@
                 android:layout_marginTop="4dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Bateaux coulés par le joueur :"
-                android:textColor="#38BDF8"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <!-- P2 Ship 5 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
-
-                <ImageView
-                    android:layout_width="110dp"
-                    android:layout_height="25dp"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/porte_avions"
-                    android:contentDescription="Porte-avions" />
-
-                <TextView
-                    android:id="@+id/tv_p2_sunk_5"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- P2 Ship 4 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
-
-                <ImageView
-                    android:layout_width="90dp"
-                    android:layout_height="25dp"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/croiseur"
-                    android:contentDescription="Croiseur" />
-
-                <TextView
-                    android:id="@+id/tv_p2_sunk_4"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- P2 Ship 3 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
-
-                <ImageView
-                    android:layout_width="70dp"
-                    android:layout_height="25dp"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/sous_marin"
-                    android:contentDescription="Sous-marin" />
-
-                <TextView
-                    android:id="@+id/tv_p2_sunk_3"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- P2 Ship 2 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
-
-                <ImageView
-                    android:layout_width="50dp"
-                    android:layout_height="25dp"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/torpilleur"
-                    android:contentDescription="Torpilleur" />
-
-                <TextView
-                    android:id="@+id/tv_p2_sunk_2"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-            </LinearLayout>
         </LinearLayout>
 
-        <!-- Carte Flotte et Plateau -->
+        <!-- Carte Flotte & Mines (Progression unifiée) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -319,18 +107,73 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="État de la Flotte sur la Grille"
+                android:text="Progression de la Flotte &amp; des Mines"
                 android:textColor="#FB923C"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <!-- Fleet Ship 5 -->
+            <LinearLayout
+                android:id="@+id/layout_fleet_legend_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="4dp">
+
+                <LinearLayout
+                    android:id="@+id/layout_legend_p1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginEnd="16dp">
+
+                    <View
+                        android:id="@+id/view_legend_disk_1"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:background="@drawable/bg_score_disk"
+                        android:layout_marginEnd="4dp" />
+
+                    <TextView
+                        android:id="@+id/tv_legend_text_1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layout_legend_p2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <View
+                        android:id="@+id/view_legend_disk_2"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:background="@drawable/bg_score_disk"
+                        android:layout_marginEnd="4dp" />
+
+                    <TextView
+                        android:id="@+id/tv_legend_text_2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Ship 5 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="10dp">
 
                 <ImageView
                     android:layout_width="110dp"
@@ -339,22 +182,22 @@
                     android:src="@drawable/porte_avions"
                     android:contentDescription="Porte-avions" />
 
-                <TextView
-                    android:id="@+id/tv_fleet_rem_5"
+                <LinearLayout
+                    android:id="@+id/layout_global_disks_5"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginStart="12dp" />
             </LinearLayout>
 
-            <!-- Fleet Ship 4 -->
+            <!-- Ship 4 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
+                android:layout_marginTop="8dp">
 
                 <ImageView
                     android:layout_width="90dp"
@@ -363,22 +206,22 @@
                     android:src="@drawable/croiseur"
                     android:contentDescription="Croiseur" />
 
-                <TextView
-                    android:id="@+id/tv_fleet_rem_4"
+                <LinearLayout
+                    android:id="@+id/layout_global_disks_4"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginStart="12dp" />
             </LinearLayout>
 
-            <!-- Fleet Ship 3 -->
+            <!-- Ship 3 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
+                android:layout_marginTop="8dp">
 
                 <ImageView
                     android:layout_width="70dp"
@@ -387,22 +230,22 @@
                     android:src="@drawable/sous_marin"
                     android:contentDescription="Sous-marin" />
 
-                <TextView
-                    android:id="@+id/tv_fleet_rem_3"
+                <LinearLayout
+                    android:id="@+id/layout_global_disks_3"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginStart="12dp" />
             </LinearLayout>
 
-            <!-- Fleet Ship 2 -->
+            <!-- Ship 2 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="6dp">
+                android:layout_marginTop="8dp">
 
                 <ImageView
                     android:layout_width="50dp"
@@ -411,22 +254,38 @@
                     android:src="@drawable/torpilleur"
                     android:contentDescription="Torpilleur" />
 
-                <TextView
-                    android:id="@+id/tv_fleet_rem_2"
+                <LinearLayout
+                    android:id="@+id/layout_global_disks_2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginStart="12dp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tv_fleet_mines"
+            <!-- Mines Row -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="12dp">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="25dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_mine"
+                    android:contentDescription="Mines" />
+
+                <LinearLayout
+                    android:id="@+id/layout_global_disks_mines"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
         </LinearLayout>
 
     </LinearLayout>

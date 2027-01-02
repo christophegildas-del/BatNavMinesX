@@ -296,7 +296,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Trial Mode -->
+        <!-- Silent Mode -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -308,56 +308,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/trial_mode"
-                android:textColor="#000000"
-                android:textStyle="bold" />
-
-            <CheckBox
-                android:id="@+id/dialog_cb_trial_mode"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
-
-        <!-- Silent Mode -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="6dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="@string/silent_mode"
                 android:textColor="#000000"
                 android:textStyle="bold" />
 
             <CheckBox
                 android:id="@+id/dialog_cb_silent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
-
-        <!-- Blind Mode -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="6dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/blind_mode"
-                android:textColor="#000000"
-                android:textStyle="bold" />
-
-            <CheckBox
-                android:id="@+id/dialog_cb_blind_mode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
         </LinearLayout>

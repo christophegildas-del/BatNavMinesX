@@ -1,7 +1,9 @@
-package com.example.batnavminesx;
+package com.example.batnavminesx.ui.dashboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+
+import com.example.batnavminesx.GameEngine;
 
 import org.json.JSONException;
 import org.json.JSONObject;

@@ -10,6 +10,7 @@ public class Player implements Serializable {
     private int reserveMoves;
     private int shotsCount;
     private int minesHitCount;
+    private int minesDetectedCount;
     private int shipsSunkCount;
     private int[] shipsSunkPerLength;
     private long accumulatedTimeMs;
@@ -27,6 +28,7 @@ public class Player implements Serializable {
         this.reserveMoves = initialReserve;
         this.shotsCount = 0;
         this.minesHitCount = 0;
+        this.minesDetectedCount = 0;
         this.shipsSunkCount = 0;
         this.shipsSunkPerLength = new int[Math.max(6, maxShipLength + 1)];
         this.accumulatedTimeMs = 0L;
@@ -84,6 +86,14 @@ public class Player implements Serializable {
 
     public void incrementMinesHit() {
         this.minesHitCount++;
+    }
+
+    public int getMinesDetectedCount() {
+        return minesDetectedCount;
+    }
+
+    public void incrementMinesDetected() {
+        this.minesDetectedCount++;
     }
 
     public int getShipsSunkCount() {

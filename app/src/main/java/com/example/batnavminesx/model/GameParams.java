@@ -48,10 +48,10 @@ public class GameParams implements Serializable {
         p.shipFleet.put(3, 4);
         p.shipFleet.put(2, 2);
 
-        p.scoreSunkByLength.put(5, 10);
-        p.scoreSunkByLength.put(4, 20);
-        p.scoreSunkByLength.put(3, 30);
-        p.scoreSunkByLength.put(2, 50);
+        p.scoreSunkByLength.put(5, 55);
+        p.scoreSunkByLength.put(4, 60);
+        p.scoreSunkByLength.put(3, 65);
+        p.scoreSunkByLength.put(2, 70);
         return p;
     }
 

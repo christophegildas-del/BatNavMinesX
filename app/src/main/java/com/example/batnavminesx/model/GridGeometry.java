@@ -136,16 +136,14 @@ public class GridGeometry {
         return m;
     }
 
-    /** Libellé d'en-tête pour une colonne affichée dc (ex. A..Z ou 1..N selon l'axe). */
+    /** Libellé d'en-tête pour une colonne affichée dc (ex. A..Z). */
     public String getDisplayColLabel(int dispCol) {
-        GridCoord sample = toModel(0, dispCol);
-        return isRotated ? String.valueOf(sample.row + 1) : columnLetter(sample.col);
+        return columnLetter(dispCol);
     }
 
-    /** Libellé d'en-tête pour une ligne affichée dr. */
+    /** Libellé d'en-tête pour une ligne affichée dr (ex. 1..N). */
     public String getDisplayRowLabel(int dispRow) {
-        GridCoord sample = toModel(dispRow, 0);
-        return isRotated ? columnLetter(sample.col) : String.valueOf(sample.row + 1);
+        return String.valueOf(dispRow + 1);
     }
 
     private String columnLetter(int col) {

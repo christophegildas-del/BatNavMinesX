@@ -291,7 +291,7 @@ public class RenderView extends View {
         Context ctx = getContext();
         GameConfig cfg = GameConfig.load(ctx);
         engine = new GameEngine(cfg);
-        engine.loadDailyStats(com.example.batnavminesx.StatsStorage.load(ctx));
+        engine.loadDailyStats(com.example.batnavminesx.ui.dashboard.StatsStorage.load(ctx));
         gridFlammeDrawables = new AnimatedGif[cfg.gridHeight][cfg.gridWidth];
         revealAllForDebug = false;
         isDetectMineMode = false;
@@ -306,7 +306,7 @@ public class RenderView extends View {
 
     public void saveStats() {
         if (engine != null) {
-            com.example.batnavminesx.StatsStorage.save(getContext(), engine.getDailyStatsSnapshot());
+            com.example.batnavminesx.ui.dashboard.StatsStorage.save(getContext(), engine.getDailyStatsSnapshot());
         }
     }
 

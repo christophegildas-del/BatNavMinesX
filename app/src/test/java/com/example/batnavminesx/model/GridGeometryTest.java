@@ -15,6 +15,11 @@ public class GridGeometryTest {
         assertEquals(15, geom.getDispCols());
         assertTrue(geom.isRotated());
 
+        assertEquals("A", geom.getDisplayColLabel(0));
+        assertEquals("O", geom.getDisplayColLabel(14));
+        assertEquals("1", geom.getDisplayRowLabel(0));
+        assertEquals("10", geom.getDisplayRowLabel(9));
+
         for (int r = 0; r < 15; r++) {
             for (int c = 0; c < 10; c++) {
                 float[] screen = geom.gridToScreen(r, c);
@@ -35,6 +40,11 @@ public class GridGeometryTest {
         assertEquals(15, geom.getDispRows());
         assertEquals(10, geom.getDispCols());
         assertFalse(geom.isRotated());
+
+        assertEquals("A", geom.getDisplayColLabel(0));
+        assertEquals("J", geom.getDisplayColLabel(9));
+        assertEquals("1", geom.getDisplayRowLabel(0));
+        assertEquals("15", geom.getDisplayRowLabel(14));
 
         for (int r = 0; r < 15; r++) {
             for (int c = 0; c < 10; c++) {

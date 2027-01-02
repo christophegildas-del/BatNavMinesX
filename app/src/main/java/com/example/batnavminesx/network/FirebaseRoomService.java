@@ -29,8 +29,15 @@ public class FirebaseRoomService implements NetworkTransport {
     private static final String TAG = "FB_ROOM";
     private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int ROOM_CODE_LENGTH = 5;
+    private static final String AUTH_SIGNUP_URL =
+            "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=";
 
     private final String databaseBaseUrl;
+    private final String apiKey;
+
+    private volatile String idToken = null;
+    private volatile long idTokenExpirationTimeMs = 0L;
+
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService writeExecutor = Executors.newSingleThreadExecutor();
     private final SecureRandom secureRandom = new SecureRandom();
@@ -51,15 +58,24 @@ public class FirebaseRoomService implements NetworkTransport {
     }
 
     /**
-     * @param databaseBaseUrl URL de ta base Firebase RTDB, ex:
+     * @param databaseBaseUrl URL de la base Firebase RTDB, ex:
      *                        "https://batnavminesx-default-rtdb.europe-west1.firebasedatabase.app"
      */
     public FirebaseRoomService(String databaseBaseUrl) {
+        this(databaseBaseUrl, null);
+    }
+
+    /**
+     * @param databaseBaseUrl URL de la base Firebase RTDB
+     * @param apiKey Clé API Web Firebase pour l'authentification REST anonyme
+     */
+    public FirebaseRoomService(String databaseBaseUrl, String apiKey) {
         if (databaseBaseUrl.endsWith("/")) {
             this.databaseBaseUrl = databaseBaseUrl.substring(0, databaseBaseUrl.length() - 1);
         } else {
             this.databaseBaseUrl = databaseBaseUrl;
         }
+        this.apiKey = (apiKey != null && !apiKey.trim().isEmpty()) ? apiKey.trim() : null;
     }
 
     @Override
@@ -117,6 +133,83 @@ public class FirebaseRoomService implements NetworkTransport {
     }
 
     /**
+     * Effectue une authentification anonyme via l'API REST Google Identity Toolkit
+     * si une clé API est configurée et que le jeton actuel est expiré ou inexistant.
+     */
+    private String ensureAuthenticated() {
+        if (apiKey == null) {
+            return null; // Pas de clé API fournie : mode non authentifié
+        }
+        long now = System.currentTimeMillis();
+        if (idToken != null && now < idTokenExpirationTimeMs - 60000L) {
+            return idToken; // Jeton encore valide (marge de 60s)
+        }
+
+        try {
+            JSONObject body = new JSONObject();
+            body.put("returnSecureToken", true);
+
+            String authUrl = AUTH_SIGNUP_URL + apiKey;
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(authUrl);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+
+                byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(bytes);
+                    os.flush();
+                }
+
+                int code = conn.getResponseCode();
+                if (code >= 200 && code < 300) {
+                    InputStream is = conn.getInputStream();
+                    BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        sb.append(line);
+                    }
+                    JSONObject respJson = new JSONObject(sb.toString());
+                    String token = respJson.optString("idToken", null);
+                    long expiresInSec = respJson.optLong("expiresIn", 3600);
+                    if (token != null) {
+                        this.idToken = token;
+                        this.idTokenExpirationTimeMs = now + (expiresInSec * 1000L);
+                        Log.d(TAG, "Authentification anonyme REST réussie.");
+                        return token;
+                    }
+                } else {
+                    Log.w(TAG, "Échec auth REST HTTP " + code);
+                }
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Erreur lors de l'authentification REST anonyme", e);
+        }
+        return idToken;
+    }
+
+    /**
+     * Construit l'URL complète vers une ressource Realtime Database,
+     * en ajoutant le paramètre ?auth=ID_TOKEN si authentifié.
+     */
+    private String buildUrl(String path) {
+        String base = databaseBaseUrl + path;
+        String token = ensureAuthenticated();
+        if (token != null && !token.isEmpty()) {
+            return base.contains("?") ? base + "&auth=" + token : base + "?auth=" + token;
+        }
+        return base;
+    }
+
+    /**
      * Crée une nouvelle salle (Joueur 1 / Hôte) et démarre l'écoute temps réel.
      */
     public void createRoom(RoomCreatedCallback callback) {
@@ -135,7 +228,7 @@ public class FirebaseRoomService implements NetworkTransport {
                 roomObj.put("hostJoined", true);
                 roomObj.put("guestJoined", false);
 
-                String url = databaseBaseUrl + "/rooms/" + code + ".json";
+                String url = buildUrl("/rooms/" + code + ".json");
                 int httpCode = sendHttpJson("PUT", url, roomObj.toString());
                 if (httpCode < 200 || httpCode >= 300) {
                     setState(STATE_NONE);
@@ -176,7 +269,7 @@ public class FirebaseRoomService implements NetworkTransport {
 
         writeExecutor.execute(() -> {
             try {
-                String roomUrl = databaseBaseUrl + "/rooms/" + code + ".json";
+                String roomUrl = buildUrl("/rooms/" + code + ".json");
                 String existing = getHttpString(roomUrl);
                 if (existing == null || existing.trim().equals("null") || existing.trim().isEmpty()) {
                     setState(STATE_NONE);
@@ -219,7 +312,7 @@ public class FirebaseRoomService implements NetworkTransport {
                 wrapper.put("payload", message);
                 wrapper.put("ts", System.currentTimeMillis());
 
-                String url = databaseBaseUrl + "/rooms/" + roomCode + "/messages.json";
+                String url = buildUrl("/rooms/" + roomCode + "/messages.json");
                 int httpCode = sendHttpJson("POST", url, wrapper.toString());
                 if (httpCode < 200 || httpCode >= 300) {
                     Log.w(TAG, "sendMessage failed HTTP " + httpCode);
@@ -232,10 +325,22 @@ public class FirebaseRoomService implements NetworkTransport {
 
     @Override
     public void stop() {
+        final String roomCodeToDisconnect = currentRoomCode;
         active = false;
         peerConnectedNotified = false;
         currentRoomCode = null;
         processedMessageIds.clear();
+
+        if (roomCodeToDisconnect != null) {
+            writeExecutor.execute(() -> {
+                try {
+                    String url = buildUrl("/rooms/" + roomCodeToDisconnect + ".json");
+                    JSONObject patch = new JSONObject();
+                    patch.put("disconnected", true);
+                    sendHttpJson("PATCH", url, patch.toString());
+                } catch (Exception ignored) {}
+            });
+        }
 
         HttpURLConnection conn = activeSseConnection;
         activeSseConnection = null;
@@ -255,12 +360,12 @@ public class FirebaseRoomService implements NetworkTransport {
 
     private void startSseLoop(String roomCode) {
         sseThread = new Thread(() -> {
-            String streamUrl = databaseBaseUrl + "/rooms/" + roomCode + ".json";
             int retryDelayMs = 1000;
 
             while (active && !Thread.currentThread().isInterrupted()) {
                 HttpURLConnection conn = null;
                 try {
+                    String streamUrl = buildUrl("/rooms/" + roomCode + ".json");
                     URL url = new URL(streamUrl);
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setRequestMethod("GET");
@@ -331,6 +436,11 @@ public class FirebaseRoomService implements NetworkTransport {
             // 1. Snapshot complet de la salle
             if ("/".equals(path) && data instanceof JSONObject) {
                 JSONObject roomObj = (JSONObject) data;
+                if (roomObj.optBoolean("disconnected", false)) {
+                    notifyError("Salle déconnectée par l'autre joueur.");
+                    stop();
+                    return;
+                }
                 if (localPlayerIndex == 0 && roomObj.optBoolean("guestJoined", false)) {
                     notifyPeerConnected("Salle " + roomCode);
                 }
@@ -341,7 +451,13 @@ public class FirebaseRoomService implements NetworkTransport {
                 return;
             }
 
-            // 2. Arrivée du Joueur 2
+            // 2. Arrivée du Joueur 2 ou déconnexion
+            if ("/disconnected".equals(path) && Boolean.TRUE.equals(data)) {
+                notifyError("Salle déconnectée par l'autre joueur.");
+                stop();
+                return;
+            }
+
             if ("/guestJoined".equals(path) && Boolean.TRUE.equals(data)) {
                 if (localPlayerIndex == 0) {
                     notifyPeerConnected("Salle " + roomCode);

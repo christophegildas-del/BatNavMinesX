@@ -456,6 +456,9 @@ public class GameEngine {
             outcome = Outcome.MINE_DETECTED;
             delta = config.scoreMineDetected;
             freeReplay = true;
+            if (actorP != null) {
+                actorP.incrementMinesDetected();
+            }
             msg = name + " détecte une mine ! (" + (delta >= 0 ? "+" : "") + delta + " pts) - Rejoue !";
         } else {
             outcome = Outcome.WATER;
@@ -733,6 +736,11 @@ public class GameEngine {
     public int getMinesHitByPlayer(int idx) {
         Player p = getPlayer(idx);
         return p != null ? p.getMinesHitCount() : 0;
+    }
+
+    public int getMinesDetectedByPlayer(int idx) {
+        Player p = getPlayer(idx);
+        return p != null ? p.getMinesDetectedCount() : 0;
     }
 
     public int getShipsSunkByPlayerPerLength(int idx, int length) {

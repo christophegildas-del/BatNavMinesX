@@ -4,11 +4,14 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -72,7 +75,7 @@ public class HomeFragment extends Fragment {
 
         viewModel.getConfigVersion().observe(getViewLifecycleOwner(), version -> {
             if (version == null) return;
-            if (lastObservedVersion != -1L && version != lastObservedVersion && renderView != null) {
+            if (renderView != null) {
                 renderView.setEngine(viewModel.getEngine(requireContext()));
             }
             lastObservedVersion = version;
@@ -84,7 +87,9 @@ public class HomeFragment extends Fragment {
     private void showGameOptionsDialog(GameViewModel viewModel) {
         if (!isAdded()) return;
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_game_options, null);
-        GameConfig cfg = GameConfig.load(requireContext());
+        GameConfig cfg = (viewModel != null && viewModel.getEngine(requireContext()) != null)
+                ? viewModel.getEngine(requireContext()).getConfig()
+                : GameConfig.load(requireContext());
 
         RadioGroup rgMode = dialogView.findViewById(R.id.dialog_rg_game_mode);
         View layoutBt = dialogView.findViewById(R.id.dialog_layout_bluetooth);
@@ -103,9 +108,7 @@ public class HomeFragment extends Fragment {
 
         Button btnColor1 = dialogView.findViewById(R.id.dialog_btn_color_1);
         Button btnColor2 = dialogView.findViewById(R.id.dialog_btn_color_2);
-        CheckBox cbTrial = dialogView.findViewById(R.id.dialog_cb_trial_mode);
         CheckBox cbSilent = dialogView.findViewById(R.id.dialog_cb_silent);
-        CheckBox cbBlind = dialogView.findViewById(R.id.dialog_cb_blind_mode);
         CheckBox cbGridAxis = dialogView.findViewById(R.id.dialog_cb_grid_axis);
 
         final int[] colors = {
@@ -192,9 +195,7 @@ public class HomeFragment extends Fragment {
             if (layoutOnline != null) layoutOnline.setVisibility(View.GONE);
         }
 
-        cbTrial.setChecked(cfg.trialMode);
         cbSilent.setChecked(cfg.silent);
-        if (cbBlind != null) cbBlind.setChecked(cfg.blindMode);
         if (cbGridAxis != null) cbGridAxis.setChecked(cfg.showGridAxis);
 
         rgMode.setOnCheckedChangeListener((group, checkedId) -> {
@@ -314,7 +315,7 @@ public class HomeFragment extends Fragment {
 
         if (btnOnlineDisconnect != null) {
             btnOnlineDisconnect.setOnClickListener(v -> {
-                viewModel.disconnectRemote();
+                viewModel.disconnectRemote(requireContext());
                 if (tvRoomCode != null) tvRoomCode.setText(getString(R.string.room_code_prefix, "—"));
                 if (btnOnlineCreate != null) btnOnlineCreate.setVisibility(View.VISIBLE);
                 if (etRoomCode != null) etRoomCode.setVisibility(View.VISIBLE);
@@ -406,9 +407,7 @@ public class HomeFragment extends Fragment {
                     };
                 }
 
-                cfg.trialMode = cbTrial.isChecked();
                 cfg.silent = cbSilent.isChecked();
-                if (cbBlind != null) cfg.blindMode = cbBlind.isChecked();
                 if (cbGridAxis != null) cfg.showGridAxis = cbGridAxis.isChecked();
                 cfg.playerColors = colors;
 
@@ -552,10 +551,28 @@ public class HomeFragment extends Fragment {
         }
     }
 
+    @SuppressWarnings("deprecation")
     private void showAboutDialog() {
         if (!isAdded()) return;
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_about, null);
         AlertDialog dialog = new AlertDialog.Builder(requireContext()).setView(dialogView).create();
+
+        TextView tvVersion = dialogView.findViewById(R.id.about_tv_version);
+        if (tvVersion != null) {
+            String versionName = "1.0";
+            long versionCode = 1;
+            try {
+                PackageInfo pInfo = requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0);
+                versionName = pInfo.versionName;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    versionCode = pInfo.getLongVersionCode();
+                } else {
+                    versionCode = pInfo.versionCode;
+                }
+            } catch (PackageManager.NameNotFoundException ignored) {}
+            tvVersion.setText("BatNavMinesX v" + versionName + "." + versionCode);
+        }
+
         dialogView.findViewById(R.id.about_btn_close).setOnClickListener(v -> dialog.dismiss());
         if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         dialog.show();
